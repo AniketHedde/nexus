@@ -39,14 +39,22 @@ def loads(city: City, failed: set[str]) -> dict[str, float]:
     return result
 
 
+def capacities(city: City, margin: float = 0.5) -> dict[str, float]:
+    """Capacity = normal load plus spare margin."""
+    return {n: load * (1 + margin + city.nodes[n].extra_capacity)
+            for n, load in loads(city, set()).items()}
+
+
 def simulate(city: City, initial: list[str], margin: float = 0.5,
-             hours: int = 24) -> list[Event]:
+             hours: int = 24,
+             capacity: dict[str, float] | None = None) -> list[Event]:
     """Fail `initial` at hour 0 and return everything that happens."""
     unknown = [a for a in initial if a not in city.nodes]
     if unknown:
         raise ValueError(f"unknown assets: {unknown}")
 
-    capacity = {n: load * (1 + margin) for n, load in loads(city, set()).items()}
+    if capacity is None:
+        capacity = capacities(city, margin)
     needs: dict[str, dict[str, list[str]]] = {n: {} for n in city.nodes}
     for e in city.edges:
         needs[e.consumer].setdefault(e.carries, []).append(e.supplier)

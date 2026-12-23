@@ -13,6 +13,7 @@ class Node:
     kind: str            # e.g. "substation", "pump", "hospital"
     sector: str          # "power", "water", "telecom" or "service"
     backup_hours: int = 0  # how long it survives without incoming power
+    extra_capacity: float = 0.0  # added by upgrades, 0.5 = +50%
 
 
 @dataclass
