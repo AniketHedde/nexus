@@ -1,0 +1,71 @@
+"""Core data model: assets (nodes) and dependencies (edges)."""
+
+import json
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+
+RESOURCES = {"power", "water", "data"}
+
+
+@dataclass
+class Node:
+    id: str
+    kind: str            # e.g. "substation", "pump", "hospital"
+    sector: str          # "power", "water", "telecom" or "service"
+    load: float = 0.0
+    capacity: float = 0.0
+    backup_hours: int = 0  # how long it survives without incoming power
+
+
+@dataclass
+class Edge:
+    supplier: str
+    consumer: str
+    carries: str         # "power", "water" or "data"
+
+
+@dataclass
+class City:
+    nodes: dict[str, Node] = field(default_factory=dict)
+    edges: list[Edge] = field(default_factory=list)
+
+    def add_node(self, node: Node) -> None:
+        if node.id in self.nodes:
+            raise ValueError(f"duplicate node id: {node.id}")
+        self.nodes[node.id] = node
+
+    def connect(self, supplier: str, consumer: str, carries: str) -> None:
+        for node_id in (supplier, consumer):
+            if node_id not in self.nodes:
+                raise ValueError(f"unknown node: {node_id}")
+        if supplier == consumer:
+            raise ValueError(f"node cannot supply itself: {supplier}")
+        if carries not in RESOURCES:
+            raise ValueError(f"unknown resource: {carries}")
+        edge = Edge(supplier, consumer, carries)
+        if edge in self.edges:
+            raise ValueError(f"duplicate edge: {edge}")
+        self.edges.append(edge)
+
+    def suppliers(self, node_id: str, carries: str) -> list[str]:
+        return [e.supplier for e in self.edges
+                if e.consumer == node_id and e.carries == carries]
+
+    def save(self, path: str | Path) -> None:
+        data = {
+            "nodes": [asdict(n) for n in self.nodes.values()],
+            "edges": [asdict(e) for e in self.edges],
+        }
+        path = Path(path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(data, indent=2), encoding="utf-8")
+
+    @classmethod
+    def load(cls, path: str | Path) -> "City":
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
+        city = cls()
+        for n in data["nodes"]:
+            city.add_node(Node(**n))
+        for e in data["edges"]:
+            city.connect(**e)
+        return city
