@@ -1,11 +1,8 @@
 """Generate a small synthetic city. Run: python -m nexus.generate"""
 
 import random
-from collections import Counter
 
 from nexus.model import City, Node
-
-HEADROOM = 1.25  # capacity = load * HEADROOM
 
 
 def generate_city(seed: int = 42) -> City:
@@ -42,12 +39,6 @@ def generate_city(seed: int = 42) -> City:
     feed(pumps, towers, "data")
     feed(hospitals + fire, pumps, "water", redundancy=0.3)
     feed(hospitals + fire, towers, "data", redundancy=0.5)
-
-    # Load = number of assets served (at least 1).
-    served = Counter(e.supplier for e in city.edges)
-    for node in city.nodes.values():
-        node.load = float(max(served[node.id], 1))
-        node.capacity = node.load * HEADROOM
 
     return city
 

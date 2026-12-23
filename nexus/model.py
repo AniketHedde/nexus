@@ -12,8 +12,6 @@ class Node:
     id: str
     kind: str            # e.g. "substation", "pump", "hospital"
     sector: str          # "power", "water", "telecom" or "service"
-    load: float = 0.0
-    capacity: float = 0.0
     backup_hours: int = 0  # how long it survives without incoming power
 
 
