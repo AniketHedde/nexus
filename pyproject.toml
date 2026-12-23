@@ -7,10 +7,10 @@ name = "nexus"
 version = "0.1.0"
 description = "Infrastructure Resilience Intelligence Platform"
 requires-python = ">=3.10"
-dependencies = ["networkx", "matplotlib"]
+dependencies = ["networkx", "matplotlib", "fastapi", "uvicorn"]
 
 [project.optional-dependencies]
-dev = ["pytest"]
+dev = ["pytest", "httpx"]
 
 [tool.setuptools.packages.find]
 include = ["nexus*"]
