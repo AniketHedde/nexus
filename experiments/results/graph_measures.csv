@@ -1,0 +1,61 @@
+seed,measure,matches_in_top_5
+0,direct consumers,3
+0,downstream count,3
+0,betweenness,1
+1,direct consumers,4
+1,downstream count,4
+1,betweenness,4
+2,direct consumers,1
+2,downstream count,4
+2,betweenness,2
+3,direct consumers,2
+3,downstream count,4
+3,betweenness,1
+4,direct consumers,3
+4,downstream count,4
+4,betweenness,3
+5,direct consumers,4
+5,downstream count,4
+5,betweenness,0
+6,direct consumers,4
+6,downstream count,4
+6,betweenness,2
+7,direct consumers,3
+7,downstream count,4
+7,betweenness,3
+8,direct consumers,2
+8,downstream count,3
+8,betweenness,2
+9,direct consumers,3
+9,downstream count,5
+9,betweenness,2
+10,direct consumers,3
+10,downstream count,3
+10,betweenness,2
+11,direct consumers,2
+11,downstream count,4
+11,betweenness,1
+12,direct consumers,3
+12,downstream count,5
+12,betweenness,2
+13,direct consumers,4
+13,downstream count,3
+13,betweenness,1
+14,direct consumers,4
+14,downstream count,4
+14,betweenness,2
+15,direct consumers,4
+15,downstream count,4
+15,betweenness,2
+16,direct consumers,4
+16,downstream count,5
+16,betweenness,2
+17,direct consumers,2
+17,downstream count,2
+17,betweenness,2
+18,direct consumers,4
+18,downstream count,4
+18,betweenness,3
+19,direct consumers,4
+19,downstream count,3
+19,betweenness,1

@@ -1,0 +1,11 @@
+{
+  "seeds": 2,
+  "margin": 0.5,
+  "random_trials": 3,
+  "comparisons": [
+    {"network": "small", "budgets": [3], "exhaustive": true,
+     "generator": {"plants": 1, "substations": 2, "scale": 0.25}}
+  ],
+  "sensitivity": {"redundancy": [0, 1]},
+  "sizes": {}
+}

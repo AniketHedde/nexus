@@ -4,7 +4,7 @@ from dataclasses import asdict
 
 from nexus.analyze import rank
 from nexus.graph import LAYERS
-from nexus.optimize import greedy, score
+from nexus.optimize import explain_plan, greedy, score
 from nexus.scenario import list_scenarios, load_named
 from nexus.simulate import final_status, simulate
 
@@ -44,5 +44,8 @@ def recommend(budget: int = 10, margin: float = 0.5,
     return {
         "outage_before": score(city, [], margin),
         "outage_after": score(city, plan, margin),
-        "upgrades": [{**asdict(u), "cost": u.cost, "text": str(u)} for u in plan],
+        "upgrades": [
+            {**asdict(u), "cost": u.cost, "text": str(u), "why": why}
+            for u, why in zip(plan, explain_plan(city, plan, margin))
+        ],
     }

@@ -156,7 +156,9 @@ export default function App() {
                 Average outage {plan.outage_before.toFixed(1)} → {plan.outage_after.toFixed(1)} asset-hours
               </p>
               <ol>
-                {plan.upgrades.map((u) => <li key={u.text}>[cost {u.cost}] {u.text}</li>)}
+                {plan.upgrades.map((u) => (
+                  <li key={u.text}>[cost {u.cost}] {u.text}<div className="why">{u.why}</div></li>
+                ))}
               </ol>
             </>
           )}

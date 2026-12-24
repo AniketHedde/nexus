@@ -86,16 +86,34 @@ Default city, spare capacity 50%:
 - With a budget of 10, the greedy plan cuts average outage by 26%. Random
   plans average 5%, and the best of 200 reached 13%.
 
+## Experiments
+
+Across 20 generated networks per setting ([full results](experiments/results/summary.md)):
+
+- **Greedy is good but not optimal.** On small networks with a budget of 6 it
+  found the best plan in 10 of 20; local search did in 15 of 20.
+- **The benefit carries over.** Plans built from single failures also cut
+  outage in double failures they were never optimised on.
+- **Redundancy needs spare capacity.** With 50% spare, more second suppliers
+  barely changed outage. With 150%, it fell from 12.2% to 7.2% of asset-hours.
+  This depends on the model's rule that second suppliers always share load.
+- **Graph shape is only a guide.** Betweenness matched 1.9 of the simulated
+  top 5 critical assets on average; downstream count matched 3.8.
+
+![Outage cut by optimisation method](experiments/results/optimisers.png)
+
+Reproduce with `python -m experiments.run`. It took about 15 to 20 minutes on a
+2-core machine.
+
 ## Known limitations
 
 - The network is synthetic. Upgrade costs are illustrative.
 - IEEE cases use connections only, not megawatts or power-flow physics.
 - Demand and capacity are abstract units, not MW, litres or bandwidth.
-- Greedy search is not guaranteed to find the best plan.
-- The plan is optimised and scored on single-asset failures.
+- Greedy and local search are not guaranteed to find the best plan.
+- Plans are optimised on single-asset failures only.
 
 ## Roadmap
 
-A reproducible experiment
-pipeline, stronger optimisation baselines and, only if it beats simple
+Scenario editing in the dashboard, deployment and, only if it beats simple
 baselines, a graph neural network.

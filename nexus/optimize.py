@@ -65,11 +65,16 @@ def outage(events) -> float:
     return total
 
 
-def score(city: City, plan: list[Upgrade], margin: float = 0.5) -> float:
+def upgraded(city: City, plan: list[Upgrade], margin: float = 0.5):
+    """The upgraded city and the capacity of everything in it."""
     new = apply(city, plan)
     before = capacities(city, margin)
     # A new link comes with room for its normal share; nobody loses capacity.
-    capacity = {n: max(c, before[n]) for n, c in capacities(new, margin).items()}
+    return new, {n: max(c, before[n]) for n, c in capacities(new, margin).items()}
+
+
+def score(city: City, plan: list[Upgrade], margin: float = 0.5) -> float:
+    new, capacity = upgraded(city, plan, margin)
     total = sum(outage(simulate(new, [a], margin, HOURS, capacity))
                 for a in city.nodes)
     return total / len(city.nodes)
@@ -98,15 +103,23 @@ def candidates(city: City) -> list[Upgrade]:
     return options
 
 
-def greedy(city: City, budget: int, margin: float = 0.5) -> list[Upgrade]:
+def cost(plan) -> int:
+    return sum(u.cost for u in plan)
+
+
+def greedy(city: City, budget: int, margin: float = 0.5,
+           start: list[Upgrade] | None = None,
+           options: list[Upgrade] | None = None) -> list[Upgrade]:
     """Repeatedly buy the upgrade with the best improvement per unit cost."""
-    plan: list[Upgrade] = []
+    plan = list(start or [])
+    remaining = budget - cost(plan)
     current = score(city, plan, margin)
-    options = candidates(city)
+    if options is None:
+        options = candidates(city)
     while True:
         best, best_value, best_score = None, 1e-9, current
         for option in options:
-            if option in plan or option.cost > budget:
+            if option in plan or option.cost > remaining:
                 continue
             try:
                 new_score = score(city, plan + [option], margin)
@@ -118,12 +131,64 @@ def greedy(city: City, budget: int, margin: float = 0.5) -> list[Upgrade]:
         if best is None:
             return plan
         plan.append(best)
-        budget -= best.cost
+        remaining -= best.cost
         current = best_score
 
 
-def random_plan(city: City, budget: int, rng: random.Random) -> list[Upgrade]:
+def local_search(city: City, budget: int, margin: float = 0.5) -> list[Upgrade]:
+    """Start from the greedy plan, then keep swapping one upgrade for another
+    (and filling any money left over) while that improves the score."""
     options = candidates(city)
+    plan = greedy(city, budget, margin, options=options)
+    best = score(city, plan, margin)
+
+    def better_swap():
+        for i in range(len(plan)):
+            rest = plan[:i] + plan[i + 1:]
+            for option in options:
+                if option in plan or cost(rest) + option.cost > budget:
+                    continue
+                try:
+                    trial = greedy(city, budget, margin, rest + [option], options)
+                    value = score(city, trial, margin)
+                except LoopError:
+                    continue
+                if value < best - 1e-9:
+                    return trial, value
+        return None
+
+    while found := better_swap():
+        plan, best = found
+    return plan
+
+
+def exhaustive(city: City, budget: int, margin: float = 0.5) -> list[Upgrade]:
+    """Try every plan within budget. Only practical for small networks."""
+    options = candidates(city)
+    best_plan, best = [], score(city, [], margin)
+
+    def extend(first: int, plan: list[Upgrade], remaining: int):
+        nonlocal best_plan, best
+        for i in range(first, len(options)):
+            option = options[i]
+            if option.cost > remaining:
+                continue
+            trial = plan + [option]
+            try:
+                value = score(city, trial, margin)
+            except LoopError:
+                continue
+            if value < best - 1e-9:
+                best_plan, best = trial, value
+            extend(i + 1, trial, remaining - option.cost)
+
+    extend(0, [], budget)
+    return best_plan
+
+
+def random_plan(city: City, budget: int, rng: random.Random,
+                options: list[Upgrade] | None = None) -> list[Upgrade]:
+    options = list(candidates(city) if options is None else options)
     rng.shuffle(options)
     plan = []
     for option in options:
@@ -135,6 +200,45 @@ def random_plan(city: City, budget: int, rng: random.Random) -> list[Upgrade]:
             plan.append(option)
             budget -= option.cost
     return plan
+
+
+def useful(city: City, margin: float = 0.5) -> list[Upgrade]:
+    """Upgrades that improve the score on their own."""
+    base = score(city, [], margin)
+    return [u for u in candidates(city) if score(city, [u], margin) < base - 1e-9]
+
+
+def explain_plan(city: City, plan: list[Upgrade], margin: float = 0.5) -> list[str]:
+    """For each upgrade: what changes if it alone is taken out of the plan."""
+    def outcomes(chosen):
+        new, capacity = upgraded(city, chosen, margin)
+        result = {}
+        for first in city.nodes:
+            events = simulate(new, [first], margin, HOURS, capacity)
+            for e in events:
+                if e.status == "failed" and e.asset != first:
+                    result[first, e.asset] = e.hour
+        return result
+
+    full = outcomes(plan)
+    texts = []
+    for upgrade in plan:
+        without = outcomes([u for u in plan if u != upgrade])
+        prevented = [key for key in without if key not in full]
+        delayed = sum(1 for k in without if k in full and full[k] > without[k])
+        added = sum(1 for k in full if k not in without)
+        parts = []
+        if prevented:
+            firsts = [first for first, _ in prevented]
+            top = max(sorted(set(firsts)), key=firsts.count)
+            parts.append(f"prevents {len(prevented)} failures across all single-"
+                         f"asset tests ({firsts.count(top)} when {top} fails)")
+        if delayed:
+            parts.append(f"delays {delayed}")
+        if added:
+            parts.append(f"but adds {added}")
+        texts.append(", ".join(parts) or "mainly keeps services from being degraded")
+    return texts
 
 
 def main() -> None:
@@ -154,9 +258,11 @@ def main() -> None:
 
     plan = greedy(city, args.budget, args.margin)
     print(f"\nRecommended (budget {args.budget}):")
+    reasons = explain_plan(city, plan, args.margin)
     for i, upgrade in enumerate(plan, 1):
         after = score(city, plan[:i], args.margin)
         print(f"  {i}. [cost {upgrade.cost}] {upgrade}  -> outage {after:.1f}")
+        print(f"       {reasons[i - 1]}")
 
     rng = random.Random(0)
     results = [score(city, random_plan(city, args.budget, rng), args.margin)

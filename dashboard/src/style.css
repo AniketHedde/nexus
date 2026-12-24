@@ -23,6 +23,7 @@ aside { overflow: auto; }
 .backup { color: #ffe066; }
 .degraded { color: #ff8c42; }
 .failed { color: #ff6b6e; }
+.why { color: #9aa5bd; font-size: 12px; }
 .error { margin: 0; color: #ff6b6e; }
 @media (max-width: 800px) {
   .app { height: auto; }

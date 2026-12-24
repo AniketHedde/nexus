@@ -1,0 +1,23 @@
+{
+  "seeds": 20,
+  "margin": 0.5,
+  "random_trials": 30,
+  "comparisons": [
+    {"network": "small", "budgets": [4, 6], "exhaustive": true,
+     "generator": {"plants": 1, "substations": 3, "scale": 0.5}},
+    {"network": "default", "budgets": [6, 10], "exhaustive": false,
+     "generator": {}}
+  ],
+  "sensitivity": {
+    "spare capacity": [0.25, 0.5, 1.0, 1.5],
+    "redundancy": [0, 0.5, 1, 2],
+    "redundancy at 150% spare": [0, 0.5, 1, 2],
+    "backup multiplier": [0, 1, 2],
+    "size": ["small", "default", "large"]
+  },
+  "sizes": {
+    "small": {"plants": 1, "substations": 3, "scale": 0.5},
+    "default": {},
+    "large": {"plants": 4, "substations": 12, "scale": 2}
+  }
+}

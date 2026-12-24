@@ -1,0 +1,361 @@
+factor,value,seed,asset_hours_lost_pct
+spare capacity,0.25,0,16.2424
+spare capacity,0.5,0,12.269
+spare capacity,1.0,0,10.5091
+spare capacity,1.5,0,10.5091
+redundancy,0,0,12.3572
+redundancy,0.5,0,12.878
+redundancy,1,0,12.269
+redundancy,2,0,9.9462
+redundancy at 150% spare,0,0,12.3572
+redundancy at 150% spare,0.5,0,11.7776
+redundancy at 150% spare,1,0,10.5091
+redundancy at 150% spare,2,0,7.4177
+backup multiplier,0,0,13.5585
+backup multiplier,1,0,12.269
+backup multiplier,2,0,10.9795
+size,small,0,20.481
+size,default,0,12.269
+size,large,0,6.127
+spare capacity,0.25,1,21.5474
+spare capacity,0.5,1,11.6725
+spare capacity,1.0,1,8.8878
+spare capacity,1.5,1,8.8878
+redundancy,0,1,12.269
+redundancy,0.5,1,12.1724
+redundancy,1,1,11.6725
+redundancy,2,1,14.4993
+redundancy at 150% spare,0,1,12.269
+redundancy at 150% spare,0.5,1,9.858
+redundancy at 150% spare,1,1,8.8878
+redundancy at 150% spare,2,1,6.3088
+backup multiplier,0,1,12.8024
+backup multiplier,1,1,11.6725
+backup multiplier,2,1,10.5427
+size,small,1,18.9645
+size,default,1,11.6725
+size,large,1,6.4339
+spare capacity,0.25,2,21.4718
+spare capacity,0.5,2,12.2396
+spare capacity,1.0,2,10.0806
+spare capacity,1.5,2,10.0806
+redundancy,0,2,12.4538
+redundancy,0.5,2,11.8658
+redundancy,1,2,12.2396
+redundancy,2,2,14.7807
+redundancy at 150% spare,0,2,12.4538
+redundancy at 150% spare,0.5,2,11.1517
+redundancy at 150% spare,1,2,10.0806
+redundancy at 150% spare,2,2,7.7033
+backup multiplier,0,2,12.9536
+backup multiplier,1,2,12.2396
+backup multiplier,2,2,11.4247
+size,small,2,21.3235
+size,default,2,12.2396
+size,large,2,6.1136
+spare capacity,0.25,3,15.2218
+spare capacity,0.5,3,12.4034
+spare capacity,1.0,3,11.0425
+spare capacity,1.5,3,11.0425
+redundancy,0,3,12.9032
+redundancy,0.5,3,12.0296
+redundancy,1,3,12.4034
+redundancy,2,3,10.9375
+redundancy at 150% spare,0,3,12.9032
+redundancy at 150% spare,0.5,3,12.0296
+redundancy at 150% spare,1,3,11.0425
+redundancy at 150% spare,2,3,9.6354
+backup multiplier,0,3,13.9617
+backup multiplier,1,3,12.4034
+backup multiplier,2,3,10.7443
+size,small,3,21.6146
+size,default,3,12.4034
+size,large,3,6.7502
+spare capacity,0.25,4,15.982
+spare capacity,0.5,4,10.5301
+spare capacity,1.0,4,8.2661
+spare capacity,1.5,4,8.2661
+redundancy,0,4,11.3449
+redundancy,0.5,4,12.2186
+redundancy,1,4,10.5301
+redundancy,2,4,11.7776
+redundancy at 150% spare,0,4,11.3449
+redundancy at 150% spare,0.5,4,11.2945
+redundancy at 150% spare,1,4,8.2661
+redundancy at 150% spare,2,4,7.1489
+backup multiplier,0,4,11.4919
+backup multiplier,1,4,10.5301
+backup multiplier,2,4,9.5682
+size,small,4,21.1091
+size,default,4,10.5301
+size,large,4,5.1835
+spare capacity,0.25,5,13.8399
+spare capacity,0.5,5,11.2987
+spare capacity,1.0,5,10.6855
+spare capacity,1.5,5,10.6855
+redundancy,0,5,12.4958
+redundancy,0.5,5,12.7688
+redundancy,1,5,11.2987
+redundancy,2,5,8.6946
+redundancy at 150% spare,0,5,12.4958
+redundancy at 150% spare,0.5,5,12.038
+redundancy at 150% spare,1,5,10.6855
+redundancy at 150% spare,2,5,7.6319
+backup multiplier,0,5,12.2984
+backup multiplier,1,5,11.2987
+backup multiplier,2,5,10.2991
+size,small,5,20.0368
+size,default,5,11.2987
+size,large,5,6.744
+spare capacity,0.25,6,15.7888
+spare capacity,0.5,6,11.87
+spare capacity,1.0,6,11.1223
+spare capacity,1.5,6,11.1223
+redundancy,0,6,12.3068
+redundancy,0.5,6,12.2354
+redundancy,1,6,11.87
+redundancy,2,6,11.2945
+redundancy at 150% spare,0,6,12.3068
+redundancy at 150% spare,0.5,6,11.6893
+redundancy at 150% spare,1,6,11.1223
+redundancy at 150% spare,2,6,8.1317
+backup multiplier,0,6,13.256
+backup multiplier,1,6,11.87
+backup multiplier,2,6,10.4839
+size,small,6,21.3848
+size,default,6,11.87
+size,large,6,5.6982
+spare capacity,0.25,7,14.6085
+spare capacity,0.5,7,10.2865
+spare capacity,1.0,7,8.4761
+spare capacity,1.5,7,8.4761
+redundancy,0,7,11.2945
+redundancy,0.5,7,11.1769
+redundancy,1,7,10.2865
+redundancy,2,7,10.8325
+redundancy at 150% spare,0,7,11.2945
+redundancy at 150% spare,0.5,7,9.774
+redundancy at 150% spare,1,7,8.4761
+redundancy at 150% spare,2,7,7.3673
+backup multiplier,0,7,11.0383
+backup multiplier,1,7,10.2865
+backup multiplier,2,7,9.5346
+size,small,7,18.7653
+size,default,7,10.2865
+size,large,7,5.1732
+spare capacity,0.25,8,19.2372
+spare capacity,0.5,8,12.6722
+spare capacity,1.0,8,10.2361
+spare capacity,1.5,8,10.2361
+redundancy,0,8,12.3782
+redundancy,0.5,8,10.5511
+redundancy,1,8,12.6722
+redundancy,2,8,13.8567
+redundancy at 150% spare,0,8,12.3782
+redundancy at 150% spare,0.5,8,10.2739
+redundancy at 150% spare,1,8,10.2361
+redundancy at 150% spare,2,8,6.5692
+backup multiplier,0,8,14.3145
+backup multiplier,1,8,12.6722
+backup multiplier,2,8,11.0299
+size,small,8,20.6189
+size,default,8,12.6722
+size,large,8,5.8904
+spare capacity,0.25,9,11.9246
+spare capacity,0.5,9,11.1349
+spare capacity,1.0,9,10.9837
+spare capacity,1.5,9,10.9837
+redundancy,0,9,12.0674
+redundancy,0.5,9,11.7188
+redundancy,1,9,11.1349
+redundancy,2,9,12.752
+redundancy at 150% spare,0,9,12.0674
+redundancy at 150% spare,0.5,9,10.8703
+redundancy at 150% spare,1,9,10.9837
+redundancy at 150% spare,2,9,4.7799
+backup multiplier,0,9,12.248
+backup multiplier,1,9,11.1349
+backup multiplier,2,9,10.0218
+size,small,9,22.3499
+size,default,9,11.1349
+size,large,9,5.2858
+spare capacity,0.25,10,15.7384
+spare capacity,0.5,10,12.542
+spare capacity,1.0,10,9.669
+spare capacity,1.5,10,9.669
+redundancy,0,10,12.4076
+redundancy,0.5,10,11.3743
+redundancy,1,10,12.542
+redundancy,2,10,14.5665
+redundancy at 150% spare,0,10,12.4076
+redundancy at 150% spare,0.5,10,9.9882
+redundancy at 150% spare,1,10,9.669
+redundancy at 150% spare,2,10,6.5608
+backup multiplier,0,10,13.4577
+backup multiplier,1,10,12.542
+backup multiplier,2,10,11.5255
+size,small,10,18.9645
+size,default,10,12.542
+size,large,10,5.4936
+spare capacity,0.25,11,15.4444
+spare capacity,0.5,11,13.3863
+spare capacity,1.0,11,9.963
+spare capacity,1.5,11,9.963
+redundancy,0,11,12.4454
+redundancy,0.5,11,11.7103
+redundancy,1,11,13.3863
+redundancy,2,11,13.1216
+redundancy at 150% spare,0,11,12.4454
+redundancy at 150% spare,0.5,11,10.3159
+redundancy at 150% spare,1,11,9.963
+redundancy at 150% spare,2,11,8.4005
+backup multiplier,0,11,14.869
+backup multiplier,1,11,13.3863
+backup multiplier,2,11,11.9036
+size,small,11,20.0368
+size,default,11,13.3863
+size,large,11,6.4618
+spare capacity,0.25,12,11.6935
+spare capacity,0.5,12,11.0047
+spare capacity,1.0,12,10.3495
+spare capacity,1.5,12,10.3495
+redundancy,0,12,12.416
+redundancy,0.5,12,11.1475
+redundancy,1,12,11.0047
+redundancy,2,12,13.1216
+redundancy at 150% spare,0,12,12.416
+redundancy at 150% spare,0.5,12,11.1475
+redundancy at 150% spare,1,12,10.3495
+redundancy at 150% spare,2,12,5.7712
+backup multiplier,0,12,12.4496
+backup multiplier,1,12,11.0047
+backup multiplier,2,12,9.5598
+size,small,12,20.0368
+size,default,12,11.0047
+size,large,12,5.3602
+spare capacity,0.25,13,14.7681
+spare capacity,0.5,13,11.5549
+spare capacity,1.0,13,8.9382
+spare capacity,1.5,13,8.9382
+redundancy,0,13,11.6641
+redundancy,0.5,13,12.3278
+redundancy,1,13,11.5549
+redundancy,2,13,9.7656
+redundancy at 150% spare,0,13,11.6641
+redundancy at 150% spare,0.5,13,10.0806
+redundancy at 150% spare,1,13,8.9382
+redundancy at 150% spare,2,13,7.2539
+backup multiplier,0,13,12.1976
+backup multiplier,1,13,11.5549
+backup multiplier,2,13,10.9123
+size,small,13,19.761
+size,default,13,11.5549
+size,large,13,6.3471
+spare capacity,0.25,14,16.9187
+spare capacity,0.5,14,12.9074
+spare capacity,1.0,14,9.606
+spare capacity,1.5,14,9.606
+redundancy,0,14,12.3824
+redundancy,0.5,14,11.4499
+redundancy,1,14,12.9074
+redundancy,2,14,12.269
+redundancy at 150% spare,0,14,12.3824
+redundancy at 150% spare,0.5,14,10.5427
+redundancy at 150% spare,1,14,9.606
+redundancy at 150% spare,2,14,7.6865
+backup multiplier,0,14,14.0625
+backup multiplier,1,14,12.9074
+backup multiplier,2,14,11.7524
+size,small,14,21.1857
+size,default,14,12.9074
+size,large,14,5.7984
+spare capacity,0.25,15,17.9015
+spare capacity,0.5,15,13.0418
+spare capacity,1.0,15,10.1058
+spare capacity,1.5,15,10.1058
+redundancy,0,15,12.3824
+redundancy,0.5,15,12.7436
+redundancy,1,15,13.0418
+redundancy,2,15,14.2515
+redundancy at 150% spare,0,15,12.3824
+redundancy at 150% spare,0.5,15,11.7692
+redundancy at 150% spare,1,15,10.1058
+redundancy at 150% spare,2,15,9.2742
+backup multiplier,0,15,14.3145
+backup multiplier,1,15,13.0418
+backup multiplier,2,15,11.7692
+size,small,15,24.2647
+size,default,15,13.0418
+size,large,15,6.2469
+spare capacity,0.25,16,22.5638
+spare capacity,0.5,16,13.1594
+spare capacity,1.0,16,9.543
+spare capacity,1.5,16,9.543
+redundancy,0,16,12.3992
+redundancy,0.5,16,12.4328
+redundancy,1,16,13.1594
+redundancy,2,16,14.6925
+redundancy at 150% spare,0,16,12.3992
+redundancy at 150% spare,0.5,16,11.996
+redundancy at 150% spare,1,16,9.543
+redundancy at 150% spare,2,16,5.5192
+backup multiplier,0,16,14.9194
+backup multiplier,1,16,13.1594
+backup multiplier,2,16,11.3995
+size,small,16,21.4001
+size,default,16,13.1594
+size,large,16,6.5435
+spare capacity,0.25,17,12.4874
+spare capacity,0.5,17,9.3708
+spare capacity,1.0,17,7.9217
+spare capacity,1.5,17,7.9217
+redundancy,0,17,12.0926
+redundancy,0.5,17,10.7401
+redundancy,1,17,9.3708
+redundancy,2,17,11.3701
+redundancy at 150% spare,0,17,12.0926
+redundancy at 150% spare,0.5,17,9.3792
+redundancy at 150% spare,1,17,7.9217
+redundancy at 150% spare,2,17,6.9136
+backup multiplier,0,17,10.0806
+backup multiplier,1,17,9.3708
+backup multiplier,2,17,8.661
+size,small,17,18.076
+size,default,17,9.3708
+size,large,17,4.9696
+spare capacity,0.25,18,14.6043
+spare capacity,0.5,18,10.6729
+spare capacity,1.0,18,8.703
+spare capacity,1.5,18,8.703
+redundancy,0,18,12.5504
+redundancy,0.5,18,12.563
+redundancy,1,18,10.6729
+redundancy,2,18,13.172
+redundancy at 150% spare,0,18,12.5504
+redundancy at 150% spare,0.5,18,12.2606
+redundancy at 150% spare,1,18,8.703
+redundancy at 150% spare,2,18,6.5692
+backup multiplier,0,18,11.6431
+backup multiplier,1,18,10.6729
+backup multiplier,2,18,9.7026
+size,small,18,18.4743
+size,default,18,10.6729
+size,large,18,5.6041
+spare capacity,0.25,19,15.6208
+spare capacity,0.5,19,11.0047
+spare capacity,1.0,19,9.5178
+spare capacity,1.5,19,9.5178
+redundancy,0,19,11.9876
+redundancy,0.5,19,10.5259
+redundancy,1,19,11.0047
+redundancy,2,19,12.437
+redundancy at 150% spare,0,19,11.9876
+redundancy at 150% spare,0.5,19,10.2235
+redundancy at 150% spare,1,19,9.5178
+redundancy at 150% spare,2,19,7.6949
+backup multiplier,0,19,12.248
+backup multiplier,1,19,11.0047
+backup multiplier,2,19,9.7614
+size,small,19,21.8137
+size,default,19,11.0047
+size,large,19,6.2025
