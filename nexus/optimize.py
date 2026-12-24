@@ -9,9 +9,9 @@ import copy
 import random
 from dataclasses import dataclass
 
-from nexus.generate import generate_city
 from nexus.model import City, LoopError
 from nexus.simulate import capacities, margin_argument, simulate
+from nexus.scenario import add_scenario_argument, scenario_from
 
 HOURS = 24
 COSTS = {"link": 3, "backup": 2, "capacity": 2}  # illustrative units
@@ -143,11 +143,12 @@ def main() -> None:
     parser.add_argument("--margin", type=margin_argument, default=0.5)
     parser.add_argument("--trials", type=int, default=200,
                         help="random plans to compare with")
+    add_scenario_argument(parser)
     args = parser.parse_args()
     if args.budget < 0 or args.trials < 1:
         parser.error("budget must be >= 0 and trials >= 1")
 
-    city = generate_city()
+    city = scenario_from(parser, args)
     base = score(city, [], args.margin)
     print(f"Average outage now: {base:.1f} asset-hours\nSearching...")
 

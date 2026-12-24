@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "description": "A larger city with twice the services",
+  "generator": {"plants": 4, "substations": 12, "scale": 2}
+}

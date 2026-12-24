@@ -10,10 +10,10 @@ from pathlib import Path
 
 import networkx as nx
 
-from nexus.generate import generate_city
 from nexus.graph import build_graph, downstream
 from nexus.model import City
 from nexus.simulate import final_status, margin_argument, simulate
+from nexus.scenario import add_scenario_argument, scenario_from
 
 
 def explain(events) -> str:
@@ -70,9 +70,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Rank critical assets")
     parser.add_argument("--margin", type=margin_argument, default=0.5)
     parser.add_argument("--top", type=int, default=10)
+    add_scenario_argument(parser)
     args = parser.parse_args()
 
-    city = generate_city()
+    city = scenario_from(parser, args)
     rows = rank(city, args.margin)
     top = min(args.top, len(rows))
 

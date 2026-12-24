@@ -62,6 +62,16 @@ Dashboard: http://localhost:5173. API documentation: http://127.0.0.1:8000/docs
     python -m nexus.optimize --budget 10   # upgrade plan
     python -m nexus.graph SUB1             # draw what depends on an asset
 
+## Scenarios
+
+    python -m nexus.analyze --scenario small      # also: large, fragile
+
+A file in `scenarios/` holds generator settings (`plants`, `substations`,
+`scale`, `redundancy`, `seed`) or a full network. To edit a network by hand:
+
+    python -m nexus.generate --out data/mine.json
+    python -m nexus.simulate SUB1 --scenario data/mine.json
+
 IEEE grids need one extra package:
 
     python -m pip install -e ".[grid]"
@@ -86,6 +96,6 @@ Default city, spare capacity 50%:
 
 ## Roadmap
 
-Configurable scenarios, a reproducible experiment
+A reproducible experiment
 pipeline, stronger optimisation baselines and, only if it beats simple
 baselines, a graph neural network.

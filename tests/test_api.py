@@ -25,3 +25,13 @@ def test_simulate():
 def test_bad_input():
     assert client.post("/simulate", json={"assets": ["NOPE"]}).status_code == 400
     assert client.post("/simulate", json={"assets": []}).status_code == 422
+
+
+def test_scenarios():
+    names = [s["name"] for s in client.get("/scenarios").json()]
+    assert {"small", "default", "large"} <= set(names)
+    for name in ("small", "large"):
+        assert client.get("/city", params={"scenario": name}).status_code == 200
+        response = client.post("/simulate", json={"assets": ["SUB1"], "scenario": name})
+        assert response.status_code == 200
+    assert client.get("/city", params={"scenario": "nope"}).status_code == 404

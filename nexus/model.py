@@ -6,6 +6,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 RESOURCES = {"power", "water", "data"}
+FORMAT_VERSION = 1  # of saved network files
 
 KINDS = {  # asset type -> sector it belongs to
     "power_plant": "power",
@@ -97,6 +98,7 @@ class City:
 
     def save(self, path: str | Path) -> None:
         data = {
+            "version": FORMAT_VERSION,
             "nodes": [asdict(n) for n in self.nodes.values()],
             "edges": [asdict(e) for e in self.edges],
         }
@@ -105,11 +107,22 @@ class City:
         path.write_text(json.dumps(data, indent=2), encoding="utf-8")
 
     @classmethod
-    def load(cls, path: str | Path) -> "City":
-        data = json.loads(Path(path).read_text(encoding="utf-8"))
+    def from_dict(cls, data: dict) -> "City":
+        version = data.get("version", FORMAT_VERSION)
+        if version != FORMAT_VERSION:
+            raise ValueError(f"unsupported file version: {version}")
         city = cls()
-        for n in data["nodes"]:
-            city.add_node(Node(**n))
-        for e in data["edges"]:
-            city.connect(**e)
+        try:
+            for n in data["nodes"]:
+                city.add_node(Node(**n))
+            for e in data["edges"]:
+                city.connect(**e)
+        except (KeyError, TypeError, AttributeError) as error:
+            raise ValueError(f"badly formed network: {error!r}") from error
+        if not city.nodes:
+            raise ValueError("network has no assets")
         return city
+
+    @classmethod
+    def load(cls, path: str | Path) -> "City":
+        return cls.from_dict(json.loads(Path(path).read_text(encoding="utf-8")))

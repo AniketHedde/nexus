@@ -14,8 +14,8 @@ import argparse
 import math
 from dataclasses import dataclass
 
-from nexus.generate import generate_city
 from nexus.model import RESOURCES, City
+from nexus.scenario import add_scenario_argument, scenario_from
 
 
 @dataclass
@@ -96,7 +96,8 @@ def simulate(city: City, initial: list[str], margin: float = 0.5,
     power_lost: dict[str, int] = {}  # asset -> hour it lost power
     degraded: set[str] = set()
 
-    for hour in range(hours + 1):
+    hour = 0
+    while hour <= hours:
         while True:  # spread until nothing else changes this hour
             overloaded = {n for (n, r), load in loads(city, failed).items()
                           if load > capacity[n, r] + 1e-9}
@@ -134,6 +135,13 @@ def simulate(city: City, initial: list[str], margin: float = 0.5,
             failed.update(new)
             events.extend(Event(hour, n, "failed", r) for n, r in new.items())
 
+        # Only a backup running out can change anything now, so jump to it.
+        expiries = [lost_at + city.nodes[n].backup_hours
+                    for n, lost_at in power_lost.items() if n not in failed]
+        if not expiries:
+            break
+        hour = max(hour + 1, min(expiries))
+
     return events
 
 
@@ -152,9 +160,10 @@ def main() -> None:
     parser.add_argument("assets", nargs="+", help="assets to fail, e.g. SUB1")
     parser.add_argument("--margin", type=margin_argument, default=0.5,
                         help="spare capacity, 0.5 = 50%% (default)")
+    add_scenario_argument(parser)
     args = parser.parse_args()
 
-    city = generate_city()
+    city = scenario_from(parser, args)
     try:
         events = simulate(city, [a.upper() for a in args.assets], args.margin)
     except ValueError as error:

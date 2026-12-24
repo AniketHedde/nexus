@@ -1,6 +1,7 @@
 """Dependency graph. Run: python -m nexus.graph [ASSET_ID]"""
 
-import sys
+import argparse
+from pathlib import Path
 
 import matplotlib
 
@@ -9,8 +10,8 @@ import matplotlib.pyplot as plt
 import networkx as nx
 from matplotlib.lines import Line2D
 
-from nexus.generate import generate_city
 from nexus.model import City
+from nexus.scenario import add_scenario_argument, scenario_from
 
 # Row of each asset type in the drawing, top (0) to bottom.
 LAYERS = {
@@ -95,18 +96,23 @@ def draw(graph: nx.MultiDiGraph, path: str, failed: str | None = None) -> None:
 
 
 def main() -> None:
-    city = generate_city()
+    parser = argparse.ArgumentParser(description="Draw the dependency graph")
+    parser.add_argument("asset", nargs="?", help="show what depends on this asset")
+    add_scenario_argument(parser)
+    args = parser.parse_args()
+
+    city = scenario_from(parser, args)
     graph = build_graph(city)
-    asset = sys.argv[1].upper() if len(sys.argv) > 1 else None
+    asset = args.asset.upper() if args.asset else None
     if asset and asset not in graph:
-        sys.exit(f"Unknown asset: {asset}. Try SUB1, TOWER3 or PUMP2.")
+        parser.error(f"unknown asset: {asset}")
 
     if asset:
         print(f"Depends on {asset}: {sorted(downstream(graph, asset))}")
         print(f"Rely on {asset} alone for something: {single_points(city, asset)}")
 
     path = f"data/city_{asset}.png" if asset else "data/city.png"
-    city.save("data/city.json")
+    Path("data").mkdir(exist_ok=True)
     draw(graph, path, asset)
     print(f"Saved {path}")
 

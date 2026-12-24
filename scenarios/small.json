@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "description": "A small town with one power plant",
+  "generator": {"plants": 1, "substations": 3, "scale": 0.5}
+}
