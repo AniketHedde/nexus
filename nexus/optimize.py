@@ -10,7 +10,7 @@ import random
 from dataclasses import dataclass
 
 from nexus.generate import generate_city
-from nexus.model import City
+from nexus.model import City, LoopError
 from nexus.simulate import capacities, margin_argument, simulate
 
 HOURS = 24
@@ -87,8 +87,9 @@ def candidates(city: City) -> list[Upgrade]:
             options += [
                 Upgrade("link", node_id, other, carries)
                 for other, o in city.nodes.items()
-                if other != current[0] and o.kind == kind
+                if other not in (current[0], node_id) and o.kind == kind
                 and (other, carries) in supplying
+                and not city.depends_on(other, node_id, carries)
             ]
         if city.suppliers(node_id, "power"):
             options.append(Upgrade("backup", node_id))
@@ -107,7 +108,10 @@ def greedy(city: City, budget: int, margin: float = 0.5) -> list[Upgrade]:
         for option in options:
             if option in plan or option.cost > budget:
                 continue
-            new_score = score(city, plan + [option], margin)
+            try:
+                new_score = score(city, plan + [option], margin)
+            except LoopError:  # clashes with a link already in the plan
+                continue
             value = (current - new_score) / option.cost
             if value > best_value:
                 best, best_value, best_score = option, value, new_score
@@ -124,6 +128,10 @@ def random_plan(city: City, budget: int, rng: random.Random) -> list[Upgrade]:
     plan = []
     for option in options:
         if option.cost <= budget:
+            try:
+                apply(city, plan + [option])
+            except LoopError:
+                continue
             plan.append(option)
             budget -= option.cost
     return plan

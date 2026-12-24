@@ -5,7 +5,8 @@ Rules
 2. Losing power: run on backup for `backup_hours`, then fail.
 3. Losing water or data: services (hospital, fire) are degraded,
    all other assets fail.
-4. A supplier fails if its load exceeds its capacity.
+4. A supplier fails if, for any one resource, load exceeds capacity.
+   Power, water and data are never added together.
 Failed assets are never repaired.
 """
 
@@ -14,7 +15,7 @@ import math
 from dataclasses import dataclass
 
 from nexus.generate import generate_city
-from nexus.model import City
+from nexus.model import RESOURCES, City
 
 
 @dataclass
@@ -25,18 +26,19 @@ class Event:
     reason: str
 
 
-def loads(city: City, failed: set[str]) -> dict[str, float]:
-    """Each working consumer splits one unit of demand per resource
-    equally between its working suppliers."""
+def loads(city: City, failed: set[str]) -> dict[tuple[str, str], float]:
+    """Load per (supplier, resource). Each working consumer splits its demand
+    for a resource equally between its working suppliers of that resource."""
     working: dict[tuple[str, str], list[str]] = {}
     for e in city.edges:
         if e.supplier not in failed and e.consumer not in failed:
             working.setdefault((e.consumer, e.carries), []).append(e.supplier)
 
-    result = {node_id: 0.0 for node_id in city.nodes}
-    for suppliers in working.values():
+    result = {(n, r): 0.0 for n in city.nodes for r in RESOURCES}
+    for (consumer, resource), suppliers in working.items():
+        demand = city.nodes[consumer].demand.get(resource, 1.0)
         for supplier in suppliers:
-            result[supplier] += 1 / len(suppliers)
+            result[supplier, resource] += demand / len(suppliers)
     return result
 
 
@@ -54,16 +56,24 @@ def margin_argument(text: str) -> float:
         raise argparse.ArgumentTypeError("margin must be a number >= 0")
 
 
-def capacities(city: City, margin: float = 0.5) -> dict[str, float]:
-    """Capacity = normal load plus spare margin."""
+def capacities(city: City, margin: float = 0.5) -> dict[tuple[str, str], float]:
+    """Capacity per (asset, resource): the value set on the node, otherwise
+    normal load plus spare margin. Upgrades add `extra_capacity` on top."""
     check_margin(margin)
-    return {n: load * (1 + margin + city.nodes[n].extra_capacity)
-            for n, load in loads(city, set()).items()}
+    result = {}
+    for (node_id, resource), load in loads(city, set()).items():
+        node = city.nodes[node_id]
+        if resource in node.capacity:
+            value = node.capacity[resource] * (1 + node.extra_capacity)
+        else:
+            value = load * (1 + margin + node.extra_capacity)
+        result[node_id, resource] = value
+    return result
 
 
 def simulate(city: City, initial: list[str], margin: float = 0.5,
              hours: int = 24,
-             capacity: dict[str, float] | None = None) -> list[Event]:
+             capacity: dict[tuple[str, str], float] | None = None) -> list[Event]:
     """Fail `initial` at hour 0 and return everything that happens."""
     unknown = [a for a in initial if a not in city.nodes]
     if unknown:
@@ -73,6 +83,10 @@ def simulate(city: City, initial: list[str], margin: float = 0.5,
 
     if capacity is None:
         capacity = capacities(city, margin)
+        short = [key for key, load in loads(city, set()).items()
+                 if load > capacity[key] + 1e-9]
+        if short:
+            raise ValueError(f"overloaded before any failure: {short}")
     needs: dict[str, dict[str, list[str]]] = {n: {} for n in city.nodes}
     for e in city.edges:
         needs[e.consumer].setdefault(e.carries, []).append(e.supplier)
@@ -84,14 +98,15 @@ def simulate(city: City, initial: list[str], margin: float = 0.5,
 
     for hour in range(hours + 1):
         while True:  # spread until nothing else changes this hour
-            load = loads(city, failed)
+            overloaded = {n for (n, r), load in loads(city, failed).items()
+                          if load > capacity[n, r] + 1e-9}
             new: dict[str, str] = {}
             for node_id, node in city.nodes.items():
                 if node_id in failed:
                     continue
                 lost = {r for r, s in needs[node_id].items() if failed.issuperset(s)}
 
-                if load[node_id] > capacity[node_id] + 1e-9:
+                if node_id in overloaded:
                     new[node_id] = "overloaded"
                     continue
 

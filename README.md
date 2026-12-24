@@ -30,8 +30,11 @@ simulates cascading failures and recommends upgrades within a budget.
 2. Without power it runs on backup for a set number of hours, then fails.
 3. Without water or data, hospitals and fire stations are degraded; other
    assets fail.
-4. A supplier fails if its load exceeds its capacity (normal load plus 50%).
+4. A supplier fails if its load for any one resource exceeds that capacity
+   (by default, normal load plus 50%).
 5. Failed assets are not repaired. The simulation covers 24 hours.
+
+Full rules and assumptions: [docs/MODEL.md](docs/MODEL.md).
 
 ## Setup (Windows PowerShell)
 
@@ -77,13 +80,12 @@ Default city, spare capacity 50%:
 
 - The network is synthetic. Upgrade costs are illustrative.
 - IEEE cases use connections only, not megawatts or power-flow physics.
-- Load is pooled across resources. No asset in the default city supplies
-  more than one, but custom networks could.
+- Demand and capacity are abstract units, not MW, litres or bandwidth.
 - Greedy search is not guaranteed to find the best plan.
 - The plan is optimised and scored on single-asset failures.
 
 ## Roadmap
 
-Per-resource capacity, configurable scenarios, a reproducible experiment
+Configurable scenarios, a reproducible experiment
 pipeline, stronger optimisation baselines and, only if it beats simple
 baselines, a graph neural network.
