@@ -1,10 +1,22 @@
 """Core data model: assets (nodes) and dependencies (edges)."""
 
 import json
+import math
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 RESOURCES = {"power", "water", "data"}
+
+KINDS = {  # asset type -> sector it belongs to
+    "power_plant": "power",
+    "substation": "power",
+    "treatment_plant": "water",
+    "pump": "water",
+    "exchange": "telecom",
+    "cell_tower": "telecom",
+    "hospital": "service",
+    "fire_station": "service",
+}
 
 
 @dataclass
@@ -14,6 +26,14 @@ class Node:
     sector: str          # "power", "water", "telecom" or "service"
     backup_hours: int = 0  # how long it survives without incoming power
     extra_capacity: float = 0.0  # added by upgrades, 0.5 = +50%
+
+    def __post_init__(self) -> None:
+        if KINDS.get(self.kind) != self.sector:
+            raise ValueError(f"{self.id}: unknown kind/sector {self.kind!r}/{self.sector!r}")
+        if not isinstance(self.backup_hours, int) or self.backup_hours < 0:
+            raise ValueError(f"{self.id}: backup_hours must be a whole number >= 0")
+        if not (math.isfinite(self.extra_capacity) and self.extra_capacity >= 0):
+            raise ValueError(f"{self.id}: extra_capacity must be >= 0")
 
 
 @dataclass

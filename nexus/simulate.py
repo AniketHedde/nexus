@@ -10,6 +10,7 @@ Failed assets are never repaired.
 """
 
 import argparse
+import math
 from dataclasses import dataclass
 
 from nexus.generate import generate_city
@@ -39,8 +40,23 @@ def loads(city: City, failed: set[str]) -> dict[str, float]:
     return result
 
 
+def check_margin(margin: float) -> float:
+    if not (math.isfinite(margin) and margin >= 0):
+        raise ValueError("margin must be a number >= 0")
+    return margin
+
+
+def margin_argument(text: str) -> float:
+    """Command-line type for --margin."""
+    try:
+        return check_margin(float(text))
+    except ValueError:
+        raise argparse.ArgumentTypeError("margin must be a number >= 0")
+
+
 def capacities(city: City, margin: float = 0.5) -> dict[str, float]:
     """Capacity = normal load plus spare margin."""
+    check_margin(margin)
     return {n: load * (1 + margin + city.nodes[n].extra_capacity)
             for n, load in loads(city, set()).items()}
 
@@ -52,6 +68,8 @@ def simulate(city: City, initial: list[str], margin: float = 0.5,
     unknown = [a for a in initial if a not in city.nodes]
     if unknown:
         raise ValueError(f"unknown assets: {unknown}")
+    check_margin(margin)
+    initial = list(dict.fromkeys(initial))  # drop repeats, keep order
 
     if capacity is None:
         capacity = capacities(city, margin)
@@ -117,7 +135,7 @@ def final_status(events: list[Event]) -> dict[str, str]:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Simulate a cascading failure")
     parser.add_argument("assets", nargs="+", help="assets to fail, e.g. SUB1")
-    parser.add_argument("--margin", type=float, default=0.5,
+    parser.add_argument("--margin", type=margin_argument, default=0.5,
                         help="spare capacity, 0.5 = 50%% (default)")
     args = parser.parse_args()
 

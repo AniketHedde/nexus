@@ -6,7 +6,7 @@ from nexus.model import City, Node
 def tiny_city():
     city = City()
     for node_id in ("SUB1", "SUB2", "PUMP1", "HOSP1"):
-        city.add_node(Node(node_id, "x", "x"))
+        city.add_node(Node(node_id, "substation", "power"))
     city.connect("SUB1", "PUMP1", "power")
     city.connect("SUB1", "HOSP1", "power")
     city.connect("SUB2", "HOSP1", "power")

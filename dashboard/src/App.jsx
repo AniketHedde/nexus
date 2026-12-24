@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { getCity, getRanking, optimize, simulate } from "./api.js";
 import Network from "./Network.jsx";
 
@@ -28,6 +28,7 @@ export default function App() {
   const [error, setError] = useState("");
 
   const fail = (e) => setError(e.message);
+  const planRequest = useRef(0); // only the newest plan request may answer
 
   useEffect(() => {
     getCity().then(setCity).catch(fail);
@@ -35,10 +36,15 @@ export default function App() {
 
   useEffect(() => {
     let current = true; // ignore answers to older questions
-    setPlan(null);
     getRanking(margin).then((r) => current && setRanking(r)).catch(fail);
     return () => (current = false);
   }, [margin]);
+
+  useEffect(() => {
+    planRequest.current += 1; // a plan for other settings is out of date
+    setPlan(null);
+    setBusy(false);
+  }, [margin, budget]);
 
   useEffect(() => {
     let current = true;
@@ -76,7 +82,12 @@ export default function App() {
   function recommend() {
     setBusy(true);
     setPlan(null);
-    optimize(budget, margin).then(setPlan).catch(fail).finally(() => setBusy(false));
+    const id = ++planRequest.current;
+    const latest = () => id === planRequest.current;
+    optimize(budget, margin)
+      .then((result) => latest() && setPlan(result))
+      .catch((e) => latest() && fail(e))
+      .finally(() => latest() && setBusy(false));
   }
 
   return (

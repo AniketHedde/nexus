@@ -3,10 +3,14 @@ from nexus.model import City, Node
 from nexus.simulate import final_status, simulate
 
 
+KIND = {"power": "substation", "water": "pump",
+        "telecom": "cell_tower", "service": "hospital"}
+
+
 def make_city(nodes, edges):
     city = City()
     for node_id, sector, backup in nodes:
-        city.add_node(Node(node_id, "x", sector, backup))
+        city.add_node(Node(node_id, KIND[sector], sector, backup))
     for edge in edges:
         city.connect(*edge)
     return city

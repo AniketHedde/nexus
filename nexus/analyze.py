@@ -13,7 +13,7 @@ import networkx as nx
 from nexus.generate import generate_city
 from nexus.graph import build_graph, downstream
 from nexus.model import City
-from nexus.simulate import final_status, simulate
+from nexus.simulate import final_status, margin_argument, simulate
 
 
 def explain(events) -> str:
@@ -68,7 +68,7 @@ def overlap(rows: list[dict], scores: dict[str, float], top: int) -> int:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Rank critical assets")
-    parser.add_argument("--margin", type=float, default=0.5)
+    parser.add_argument("--margin", type=margin_argument, default=0.5)
     parser.add_argument("--top", type=int, default=10)
     args = parser.parse_args()
 

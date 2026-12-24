@@ -1,11 +1,89 @@
-# NEXUS
+# NEXUS: Infrastructure Resilience Intelligence Platform
 
-Infrastructure Resilience Intelligence Platform. Models dependencies between
-infrastructure assets and simulates cascading failures.
+Infrastructure systems depend on each other: a substation outage can stop a
+water pump, which degrades a hospital. NEXUS models those dependencies,
+simulates cascading failures and recommends upgrades within a budget.
+
+> NEXUS is a learning project. Its results describe a simplified model of a
+> synthetic network, not the safety of any real city.
+
+![NEXUS dashboard after a substation failure](docs/dashboard.png)
+
+## Features
+
+- Synthetic city with 32 assets across power, water, telecom and services
+- Cascading failure simulation with redundancy, backup power and overload
+- Criticality ranking by simulated damage, compared with graph metrics
+- Greedy upgrade planning under a budget, compared with random plans
+- FastAPI backend and React + Cytoscape dashboard
+- IEEE test grid topologies (through pandapower)
+
+## Architecture
+
+    generate.py -> model.py -> simulate.py -> analyze.py / optimize.py
+                                                  |
+                             React dashboard <- FastAPI <- service.py
+
+## How the simulation works
+
+1. An asset loses a resource when every supplier of that resource has failed.
+2. Without power it runs on backup for a set number of hours, then fails.
+3. Without water or data, hospitals and fire stations are degraded; other
+   assets fail.
+4. A supplier fails if its load exceeds its capacity (normal load plus 50%).
+5. Failed assets are not repaired. The simulation covers 24 hours.
 
 ## Setup (Windows PowerShell)
+
+Needs Python 3.10+ and Node.js 22.12+.
 
     py -m venv .venv
     .\.venv\Scripts\Activate.ps1
     python -m pip install -e ".[dev]"
     python -m pytest
+
+Start the API, then the dashboard in a second window:
+
+    python -m uvicorn api.main:app --reload
+
+    cd dashboard
+    npm install
+    npm run dev
+
+Dashboard: http://localhost:5173. API documentation: http://127.0.0.1:8000/docs
+
+## Command line
+
+    python -m nexus.simulate SUB3          # one cascade, hour by hour
+    python -m nexus.analyze                # criticality ranking
+    python -m nexus.optimize --budget 10   # upgrade plan
+    python -m nexus.graph SUB1             # draw what depends on an asset
+
+IEEE grids need one extra package:
+
+    python -m pip install -e ".[grid]"
+    python -m nexus.benchmark case39
+
+## Example results
+
+Default city, spare capacity 50%:
+
+- Losing SUB3 fails 14 assets and degrades 5, much of it after exchange
+  EXC2's 8-hour backup runs out.
+- With a budget of 10, the greedy plan cuts average outage by 26%. Random
+  plans average 5%, and the best of 200 reached 13%.
+
+## Known limitations
+
+- The network is synthetic. Upgrade costs are illustrative.
+- IEEE cases use connections only, not megawatts or power-flow physics.
+- Load is pooled across resources. No asset in the default city supplies
+  more than one, but custom networks could.
+- Greedy search is not guaranteed to find the best plan.
+- The plan is optimised and scored on single-asset failures.
+
+## Roadmap
+
+Per-resource capacity, configurable scenarios, a reproducible experiment
+pipeline, stronger optimisation baselines and, only if it beats simple
+baselines, a graph neural network.

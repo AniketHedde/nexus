@@ -11,6 +11,7 @@ import random
 from nexus.analyze import rank
 from nexus.generate import add_services
 from nexus.model import City, Node
+from nexus.simulate import margin_argument
 
 CASES = ["case14", "case30", "case39", "case118"]
 
@@ -80,7 +81,7 @@ def load_case(name: str, seed: int = 42) -> City:
 def main() -> None:
     parser = argparse.ArgumentParser(description="IEEE benchmark grids")
     parser.add_argument("case", choices=CASES)
-    parser.add_argument("--margin", type=float, default=0.5)
+    parser.add_argument("--margin", type=margin_argument, default=0.5)
     args = parser.parse_args()
 
     city = load_case(args.case)

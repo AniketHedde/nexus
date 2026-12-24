@@ -11,7 +11,7 @@ from dataclasses import dataclass
 
 from nexus.generate import generate_city
 from nexus.model import City
-from nexus.simulate import capacities, simulate
+from nexus.simulate import capacities, margin_argument, simulate
 
 HOURS = 24
 COSTS = {"link": 3, "backup": 2, "capacity": 2}  # illustrative units
@@ -132,7 +132,7 @@ def random_plan(city: City, budget: int, rng: random.Random) -> list[Upgrade]:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Recommend upgrades")
     parser.add_argument("--budget", type=int, default=10)
-    parser.add_argument("--margin", type=float, default=0.5)
+    parser.add_argument("--margin", type=margin_argument, default=0.5)
     parser.add_argument("--trials", type=int, default=200,
                         help="random plans to compare with")
     args = parser.parse_args()
