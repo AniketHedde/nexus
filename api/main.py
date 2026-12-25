@@ -1,28 +1,51 @@
-"""Web API. Run: python -m uvicorn api.main:app --reload"""
+"""Web API. Run: python -m uvicorn api.main:app --reload
 
-from fastapi import FastAPI, Query, Request
-from fastapi.responses import JSONResponse
+Settings (environment variables):
+    NEXUS_CORS_ORIGINS      comma-separated, default http://localhost:5173
+    NEXUS_DATA              where user scenarios are saved, default ./data
+    NEXUS_OPTIMIZE_SECONDS  time limit for upgrade search, default 120
+"""
+
+import os
+from pathlib import Path
+
+from fastapi import FastAPI, Query, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from nexus import service
 from nexus.scenario import UnknownScenario
+from nexus.scenario_store import ReadOnlyScenario, ScenarioExists
 
-app = FastAPI(title="NEXUS API", version="0.1.0")
+app = FastAPI(title="NEXUS API", version="0.2.0")
 
-# Lets the React dev server (Step 7) call this API from the browser.
+# Lets the React dev server call this API from the browser.
+origins = os.environ.get("NEXUS_CORS_ORIGINS", "http://localhost:5173")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
-    allow_methods=["GET", "POST"],
+    allow_origins=[o.strip() for o in origins.split(",") if o.strip()],
+    allow_methods=["GET", "POST", "PUT", "DELETE"],
     allow_headers=["*"],
 )
+
+
+class Network(BaseModel):
+    description: str = Field("", max_length=200)
+    nodes: list[dict]
+    edges: list[dict]
+
+
+class NewScenario(Network):
+    name: str
 
 
 class SimulationRequest(BaseModel):
     assets: list[str] = Field(min_length=1, examples=[["SUB3"]])
     margin: float = Field(0.5, ge=0, le=5)
     scenario: str = "default"
+    upgrades: list[dict] = Field(default_factory=list)
 
 
 class OptimizeRequest(BaseModel):
@@ -31,19 +54,44 @@ class OptimizeRequest(BaseModel):
     scenario: str = "default"
 
 
-@app.exception_handler(UnknownScenario)
-def unknown_scenario(request: Request, error: UnknownScenario):
-    return JSONResponse(status_code=404, content={"detail": str(error)})
+# Every error answers with {"detail": "..."}.
+def error_handler(status: int):
+    def handle(request: Request, error: Exception):
+        return JSONResponse(status_code=status, content={"detail": str(error)})
+    return handle
 
 
-@app.exception_handler(ValueError)
-def bad_input(request: Request, error: ValueError):
-    return JSONResponse(status_code=400, content={"detail": str(error)})
+for kind, status in ((UnknownScenario, 404), (ScenarioExists, 409),
+                     (ReadOnlyScenario, 403), (ValueError, 400)):
+    app.add_exception_handler(kind, error_handler(status))
 
 
 @app.get("/scenarios")
 def get_scenarios():
     return service.scenarios()
+
+
+@app.get("/scenarios/{name}")
+def get_scenario(name: str):
+    return service.scenario_network(name)
+
+
+@app.post("/scenarios", status_code=201)
+def post_scenario(request: NewScenario):
+    return service.create_scenario(request.name, request.description,
+                                   request.nodes, request.edges)
+
+
+@app.put("/scenarios/{name}")
+def put_scenario(name: str, request: Network):
+    return service.update_scenario(name, request.description,
+                                   request.nodes, request.edges)
+
+
+@app.delete("/scenarios/{name}", status_code=204)
+def delete_scenario(name: str):
+    service.delete_scenario(name)
+    return Response(status_code=204)
 
 
 @app.get("/city")
@@ -53,7 +101,8 @@ def get_city(scenario: str = "default"):
 
 @app.post("/simulate")
 def post_simulate(request: SimulationRequest):
-    return service.run_simulation(request.assets, request.margin, request.scenario)
+    return service.run_simulation(request.assets, request.margin,
+                                  request.scenario, request.upgrades)
 
 
 @app.get("/ranking")
@@ -64,3 +113,9 @@ def get_ranking(margin: float = Query(0.5, ge=0, le=5), scenario: str = "default
 @app.post("/optimize")
 def post_optimize(request: OptimizeRequest):
     return service.recommend(request.budget, request.margin, request.scenario)
+
+
+# Serve the built dashboard, if there is one (used by Docker). Keep this last.
+dist = Path(__file__).resolve().parents[1] / "dashboard" / "dist"
+if dist.is_dir():
+    app.mount("/", StaticFiles(directory=dist, html=True), name="dashboard")

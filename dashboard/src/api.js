@@ -1,22 +1,36 @@
-const BASE = "http://127.0.0.1:8000";
+// The dev server talks to uvicorn; a built dashboard is served by the API itself.
+const BASE =
+  import.meta.env?.VITE_API_URL ?? (import.meta.env?.DEV ? "http://127.0.0.1:8000" : "");
 
-async function request(path, body) {
-  const options = body && {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  };
+async function request(path, body, method = body ? "POST" : "GET") {
   let response;
   try {
-    response = await fetch(BASE + path, options);
+    response = await fetch(BASE + path, {
+      method,
+      headers: body && { "Content-Type": "application/json" },
+      body: body && JSON.stringify(body),
+    });
   } catch {
     throw new Error("Can't reach the API. Is uvicorn running?");
   }
-  if (!response.ok) throw new Error(`API error ${response.status}`);
-  return response.json();
+  if (!response.ok) {
+    const detail = (await response.json().catch(() => ({}))).detail;
+    throw new Error(typeof detail === "string" ? detail : `API error ${response.status}`);
+  }
+  return response.status === 204 ? null : response.json();
 }
 
-export const getCity = () => request("/city");
-export const getRanking = (margin) => request(`/ranking?margin=${margin}`);
-export const simulate = (assets, margin) => request("/simulate", { assets, margin });
-export const optimize = (budget, margin) => request("/optimize", { budget, margin });
+const q = encodeURIComponent;
+
+export const getScenarios = () => request("/scenarios");
+export const getScenario = (name) => request(`/scenarios/${q(name)}`);
+export const createScenario = (body) => request("/scenarios", body);
+export const updateScenario = (name, body) => request(`/scenarios/${q(name)}`, body, "PUT");
+export const deleteScenario = (name) => request(`/scenarios/${q(name)}`, undefined, "DELETE");
+export const getCity = (scenario) => request(`/city?scenario=${q(scenario)}`);
+export const getRanking = (margin, scenario) =>
+  request(`/ranking?margin=${margin}&scenario=${q(scenario)}`);
+export const simulate = (assets, margin, scenario, upgrades = []) =>
+  request("/simulate", { assets, margin, scenario, upgrades });
+export const optimize = (budget, margin, scenario) =>
+  request("/optimize", { budget, margin, scenario });

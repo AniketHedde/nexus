@@ -7,12 +7,15 @@ A scenario file holds either generator settings or a complete network:
 
 import argparse
 import json
+import os
 from pathlib import Path
 
 from nexus.generate import generate_city
 from nexus.model import FORMAT_VERSION, City
 
-FOLDER = Path(__file__).resolve().parents[1] / "scenarios"
+ROOT = Path(__file__).resolve().parents[1]
+FOLDER = ROOT / "scenarios"  # built in, read-only
+USER_FOLDER = Path(os.environ.get("NEXUS_DATA", ROOT / "data")) / "scenarios"
 
 
 class UnknownScenario(ValueError):
@@ -41,14 +44,24 @@ def build(data: dict) -> City:
 
 
 def names() -> list[str]:
-    return sorted(p.stem for p in FOLDER.glob("*.json"))
+    return sorted({p.stem for folder in (FOLDER, USER_FOLDER)
+                   for p in folder.glob("*.json")})
+
+
+def path_of(name: str) -> Path:
+    built_in = FOLDER / f"{name}.json"
+    return built_in if built_in.is_file() else USER_FOLDER / f"{name}.json"
+
+
+def is_editable(name: str) -> bool:
+    return path_of(name).parent == USER_FOLDER
 
 
 def load_named(name: str) -> City:
     """Load by name only. Safe for names that come from the web."""
     if name not in names():
         raise UnknownScenario(f"unknown scenario {name!r}; choose from {names()}")
-    return build(read(FOLDER / f"{name}.json"))
+    return build(read(path_of(name)))
 
 
 def load_scenario(name_or_path: str) -> City:
@@ -62,11 +75,12 @@ def list_scenarios() -> list[dict]:
     result = []
     for name in names():
         try:
-            data = read(FOLDER / f"{name}.json")
+            data = read(path_of(name))
             city = build(data)
         except ValueError:
             continue  # one broken file should not hide the others
         result.append({"name": name, "description": data.get("description", ""),
+                       "editable": is_editable(name),
                        "assets": len(city.nodes), "dependencies": len(city.edges)})
     return result
 

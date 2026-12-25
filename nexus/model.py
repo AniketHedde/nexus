@@ -96,12 +96,15 @@ class City:
         return [e.supplier for e in self.edges
                 if e.consumer == node_id and e.carries == carries]
 
-    def save(self, path: str | Path) -> None:
-        data = {
+    def to_dict(self) -> dict:
+        return {
             "version": FORMAT_VERSION,
             "nodes": [asdict(n) for n in self.nodes.values()],
             "edges": [asdict(e) for e in self.edges],
         }
+
+    def save(self, path: str | Path) -> None:
+        data = self.to_dict()
         path = Path(path)
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(data, indent=2), encoding="utf-8")

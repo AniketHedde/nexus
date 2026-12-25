@@ -7,14 +7,16 @@ simulates cascading failures and recommends upgrades within a budget.
 > NEXUS is a learning project. Its results describe a simplified model of a
 > synthetic network, not the safety of any real city.
 
-![NEXUS dashboard after a substation failure](docs/dashboard.png)
+![NEXUS dashboard: PLANT1 failed, with the recommended upgrades applied](docs/dashboard.png)
 
 ## Features
 
-- Synthetic city with 32 assets across power, water, telecom and services
+- Synthetic city networks across power, water, telecom and services
+- Scenario editing: copy a network, add or remove dependencies
+- Before and after comparison of an upgrade plan
 - Cascading failure simulation with redundancy, backup power and overload
 - Criticality ranking by simulated damage, compared with graph metrics
-- Greedy upgrade planning under a budget, compared with random plans
+- Upgrade planning under a budget: greedy, local search and random baselines
 - FastAPI backend and React + Cytoscape dashboard
 - IEEE test grid topologies (through pandapower)
 
@@ -36,7 +38,17 @@ simulates cascading failures and recommends upgrades within a budget.
 
 Full rules and assumptions: [docs/MODEL.md](docs/MODEL.md).
 
-## Setup (Windows PowerShell)
+## Quick start with Docker
+
+Needs only Docker. Run these in the project folder, then open
+http://localhost:8000.
+
+    docker build -t nexus .
+    docker run --rm -p 127.0.0.1:8000:8000 -v nexus-data:/app/data nexus
+
+Your scenarios are kept in the `nexus-data` volume.
+
+## Setup without Docker (Windows PowerShell)
 
 Needs Python 3.10+ and Node.js 22.12+.
 
@@ -54,6 +66,62 @@ Start the API, then the dashboard in a second window:
     npm run dev
 
 Dashboard: http://localhost:5173. API documentation: http://127.0.0.1:8000/docs
+
+## Using the dashboard
+
+1. Choose a scenario, then click an asset to fail it. **Replay** shows the
+   cascade hour by hour.
+2. Enter a budget and press **Find plan**. New links are drawn dashed.
+3. With an asset failed, use **Show before** and **Show after** to compare.
+4. Built-in scenarios are read-only. **Copy** one to add or remove
+   dependencies; each change is saved straight away.
+
+A 3-minute walkthrough is in [docs/DEMO.md](docs/DEMO.md).
+
+## API
+
+| Method and path | What it does |
+|---|---|
+| `GET /scenarios` | list scenarios |
+| `GET /scenarios/{name}` | full network of one scenario |
+| `POST /scenarios` | create a user scenario |
+| `PUT`, `DELETE /scenarios/{name}` | change or delete a user scenario |
+| `GET /city`, `GET /ranking` | network and criticality ranking |
+| `POST /simulate` | run a cascade, optionally with upgrades |
+| `POST /optimize` | recommend upgrades within a budget |
+
+Errors answer with `{"detail": ...}`.
+
+| Setting (environment variable) | Default |
+|---|---|
+| `NEXUS_DATA`: where user scenarios are saved | `data` |
+| `NEXUS_CORS_ORIGINS`: allowed browser origins, comma-separated | `http://localhost:5173` |
+| `NEXUS_OPTIMIZE_SECONDS`: time limit for the upgrade search | `120` |
+
+The API has no login. Run it on your own machine, or add authentication before
+putting it on the internet.
+
+## Tests
+
+    python -m pytest
+
+The browser test needs NEXUS running (the Docker commands above will do):
+
+    python -m pip install playwright
+    python -m playwright install chromium
+    python e2e/workflow.py http://127.0.0.1:8000
+
+GitHub Actions runs the Python tests, builds the dashboard, and runs the browser
+test against the Docker image.
+
+## Project layout
+
+    nexus/        model, simulation, analysis, optimisation, scenarios
+    api/          FastAPI app
+    dashboard/    React + Cytoscape
+    scenarios/    built-in networks
+    experiments/  configs, runner and results
+    tests/, e2e/  unit, API and browser tests
 
 ## Command line
 
@@ -108,6 +176,8 @@ Reproduce with `python -m experiments.run`. It took about 15 to 20 minutes on a
 ## Known limitations
 
 - The network is synthetic. Upgrade costs are illustrative.
+- The dashboard edits dependencies only. To add or remove assets, use the API
+  or edit the scenario file.
 - IEEE cases use connections only, not megawatts or power-flow physics.
 - Demand and capacity are abstract units, not MW, litres or bandwidth.
 - Greedy and local search are not guaranteed to find the best plan.
@@ -115,5 +185,5 @@ Reproduce with `python -m experiments.run`. It took about 15 to 20 minutes on a
 
 ## Roadmap
 
-Scenario editing in the dashboard, deployment and, only if it beats simple
-baselines, a graph neural network.
+A public deployment and, only if it beats simple baselines, a graph neural
+network.

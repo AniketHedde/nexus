@@ -7,6 +7,7 @@ failure. A degraded asset counts half. Lower is better.
 import argparse
 import copy
 import random
+import time
 from dataclasses import dataclass
 
 from nexus.model import City, LoopError
@@ -109,8 +110,12 @@ def cost(plan) -> int:
 
 def greedy(city: City, budget: int, margin: float = 0.5,
            start: list[Upgrade] | None = None,
-           options: list[Upgrade] | None = None) -> list[Upgrade]:
-    """Repeatedly buy the upgrade with the best improvement per unit cost."""
+           options: list[Upgrade] | None = None,
+           deadline: float | None = None) -> list[Upgrade]:
+    """Repeatedly buy the upgrade with the best improvement per unit cost.
+
+    After `deadline` (time.monotonic) it returns the plan found so far.
+    """
     plan = list(start or [])
     remaining = budget - cost(plan)
     current = score(city, plan, margin)
@@ -119,6 +124,8 @@ def greedy(city: City, budget: int, margin: float = 0.5,
     while True:
         best, best_value, best_score = None, 1e-9, current
         for option in options:
+            if deadline is not None and time.monotonic() > deadline:
+                return plan
             if option in plan or option.cost > remaining:
                 continue
             try:

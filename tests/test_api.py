@@ -6,6 +6,7 @@ pytest.importorskip("httpx")
 from fastapi.testclient import TestClient
 
 from api.main import app
+from nexus import scenario
 
 client = TestClient(app)
 
@@ -35,3 +36,18 @@ def test_scenarios():
         response = client.post("/simulate", json={"assets": ["SUB1"], "scenario": name})
         assert response.status_code == 200
     assert client.get("/city", params={"scenario": "nope"}).status_code == 404
+
+
+def test_scenario_workflow(tmp_path, monkeypatch):
+    monkeypatch.setattr(scenario, "USER_FOLDER", tmp_path / "scenarios")
+    source = client.get("/scenarios/small").json()
+    body = {"name": "mine", "nodes": source["nodes"], "edges": source["edges"]}
+
+    assert client.post("/scenarios", json=body).status_code == 201
+    assert client.post("/scenarios", json=body).status_code == 409
+    body["edges"] = body["edges"][:-1]
+    assert client.put("/scenarios/mine", json=body).status_code == 200
+    assert len(client.get("/scenarios/mine").json()["edges"]) == len(body["edges"])
+    assert client.put("/scenarios/small", json=body).status_code == 403
+    assert client.delete("/scenarios/mine").status_code == 204
+    assert client.get("/scenarios/mine").status_code == 404
