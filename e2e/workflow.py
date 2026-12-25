@@ -53,7 +53,7 @@ with sync_playwright() as p:
     expect(plan_text).to_have_count(0)
     expect(find).to_be_enabled()
 
-    # Copy a scenario, remove a dependency, delete the copy.
+    # Copy a scenario, edit dependencies and assets, delete the copy.
     name = f"e2e-{int(time.time())}"
     page.get_by_label("Name of copy").fill(name)
     page.get_by_role("button", name="Copy", exact=True).click()
@@ -63,8 +63,31 @@ with sync_playwright() as p:
     expect(options.nth(1)).to_be_attached()
     count = options.count()
     page.get_by_label("Dependency").select_option(index=1)
-    page.get_by_role("button", name="Remove").click()
+    page.get_by_role("button", name="Remove link").click()
     expect(options).to_have_count(count - 1)
+
+    # Add an asset and connect it, then remove it together with its link.
+    page.get_by_label("New asset name").fill("pump99")
+    page.get_by_label("Type").select_option("pump")
+    page.get_by_role("button", name="Add asset").click()
+    asset = page.get_by_label("Asset", exact=True)
+    expect(asset.locator("option", has_text="PUMP99")).to_be_attached()
+    page.get_by_label("Supplier").select_option("SUB1")
+    page.get_by_label("Consumer").select_option("PUMP99")
+    page.get_by_role("button", name="Add link").click()
+    expect(options).to_have_count(count)
+    asset.select_option("PUMP99")
+    page.get_by_role("button", name="Remove asset").click()
+    expect(asset.locator("option", has_text="PUMP99")).to_have_count(0)
+    expect(options).to_have_count(count - 1)
+
+    # Removing an asset that is currently failed must not cause an error.
+    page.get_by_role("button", name="PLANT1", exact=True).click()
+    expect(failed).not_to_have_text("Failed 0")
+    asset.select_option("PLANT1")
+    page.get_by_role("button", name="Remove asset").click()
+    expect(failed).to_have_text("Failed 0")
+    expect(page.locator(".error")).to_have_count(0)
     page.get_by_role("button", name="Delete scenario").click()
     expect(picker).to_have_value("default")
 

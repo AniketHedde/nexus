@@ -125,7 +125,8 @@ export default function App() {
     setScenario(name);
   }
 
-  async function saved() {
+  async function saved(removed) {
+    if (removed) setChosen((list) => list.filter((id) => id !== removed));
     setVersion((v) => v + 1);
     await refreshScenarios();
   }

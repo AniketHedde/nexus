@@ -9,16 +9,34 @@ simulates cascading failures and recommends upgrades within a budget.
 
 ![NEXUS dashboard: PLANT1 failed, with the recommended upgrades applied](docs/dashboard.png)
 
+## Why
+
+A map of assets does not show what one failure does to the rest. Two
+substations can look alike and still differ greatly in how much depends on
+them. NEXUS helps to explore two questions: which failures do the most damage,
+and where should a limited upgrade budget go? Its intended use is learning and
+demonstration, not planning real infrastructure.
+
 ## Features
 
 - Synthetic city networks across power, water, telecom and services
-- Scenario editing: copy a network, add or remove dependencies
+- Scenario editing: copy a network, add or remove assets and dependencies
 - Before and after comparison of an upgrade plan
 - Cascading failure simulation with redundancy, backup power and overload
 - Criticality ranking by simulated damage, compared with graph metrics
 - Upgrade planning under a budget: greedy, local search and random baselines
 - FastAPI backend and React + Cytoscape dashboard
 - IEEE test grid topologies (through pandapower)
+
+## Tech stack
+
+| Part | Built with |
+|---|---|
+| Model, simulation, optimisation | Python, NetworkX |
+| API | FastAPI, Uvicorn |
+| Dashboard | React, Cytoscape.js, Vite |
+| Experiments and neural network | NumPy, Matplotlib |
+| Tests and delivery | pytest, Playwright, GitHub Actions, Docker |
 
 ## Architecture
 
@@ -37,6 +55,34 @@ simulates cascading failures and recommends upgrades within a budget.
 5. Failed assets are not repaired. The simulation covers 24 hours.
 
 Full rules and assumptions: [docs/MODEL.md](docs/MODEL.md).
+
+## How criticality is ranked
+
+Each asset is failed on its own and the cascade is simulated. Its damage is the
+number of other assets that fail, plus half of those that are degraded. The
+ranking also shows how well three graph-only measures (direct consumers,
+downstream count and betweenness) would have picked the same top assets.
+
+## How upgrades are chosen
+
+The score to lower is outage: asset-hours lost over 24 hours, averaged over
+every single-asset failure, with a degraded asset counting half.
+
+| Upgrade | Cost |
+|---|---|
+| Second supplier for a resource | 3 |
+| 12 more hours of backup power | 2 |
+| 50% more capacity | 2 |
+
+- **Greedy** (used by the dashboard) repeatedly buys the upgrade with the
+  largest improvement per unit of cost.
+- **Local search** starts from the greedy plan and swaps upgrades while the
+  score improves.
+- **Exhaustive search** tries every plan and is practical only for small
+  networks. It is the reference for how far the other two are from optimal.
+
+The dashboard explains each chosen upgrade by removing it from the plan and
+listing the failures that come back.
 
 ## Quick start with Docker
 
@@ -73,8 +119,9 @@ Dashboard: http://localhost:5173. API documentation: http://127.0.0.1:8000/docs
    cascade hour by hour.
 2. Enter a budget and press **Find plan**. New links are drawn dashed.
 3. With an asset failed, use **Show before** and **Show after** to compare.
-4. Built-in scenarios are read-only. **Copy** one to add or remove
-   dependencies; each change is saved straight away.
+4. Built-in scenarios are read-only. **Copy** one to add or remove assets and
+   dependencies; each change is saved straight away. Removing an asset also
+   removes its dependencies.
 
 A 3-minute walkthrough is in [docs/DEMO.md](docs/DEMO.md).
 
@@ -201,8 +248,8 @@ nothing about real infrastructure.
 ## Known limitations
 
 - The network is synthetic. Upgrade costs are illustrative.
-- The dashboard edits dependencies only. To add or remove assets, use the API
-  or edit the scenario file.
+- The dashboard cannot change an existing asset. To change its backup hours,
+  remove and add it again, or edit the scenario file.
 - IEEE cases use connections only, not megawatts or power-flow physics.
 - Demand and capacity are abstract units, not MW, litres or bandwidth.
 - Greedy and local search are not guaranteed to find the best plan.
