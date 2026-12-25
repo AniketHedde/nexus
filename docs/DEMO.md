@@ -17,8 +17,9 @@ End with the limits: the city is synthetic, and there is no power-flow physics.
 
 ## Questions to be ready for
 
-- Why not a neural network? The simulator is exact for this model and fast
-  enough, so a learned model has to beat simple baselines to earn its place.
+- Did you try a neural network? Yes, a graph neural network. It ranked failure
+  pairs in unseen networks better than the baselines, but it was slower than
+  the simulator, so the app does not use it.
 - Is greedy optimal? No. On small networks it matched exhaustive search in 10
   of 20 cases.
 - What would you do next? Real data, capacities in real units, and plans that

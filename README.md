@@ -173,6 +173,31 @@ Across 20 generated networks per setting ([full results](experiments/results/sum
 Reproduce with `python -m experiments.run`. It took about 15 to 20 minutes on a
 2-core machine.
 
+## Can a neural network replace the simulator?
+
+A small graph neural network (written in NumPy) was trained on failures in 200
+generated networks, then asked to rank every failure pair in networks it had
+never seen ([full results](experiments/results/surrogate/summary.md)).
+
+| Method | Rank correlation, same size | Twice as large |
+|---|---|---|
+| GNN | 1.00 | 1.00 |
+| Sum of single failures | 0.98 | 0.99 |
+| Linear model on graph features | 0.89 | 0.94 |
+| Downstream count | 0.88 | 0.93 |
+
+It learned the cascade rules closely, with an average error of about 2
+asset-hours, and carried them to larger networks. **It is still not used in the
+app:** it was slower than the simulator (2.9 ms against 0.9 ms per case on 180
+assets) and, unlike the simulator, can be wrong.
+
+![Ranking quality by method](experiments/results/surrogate/comparison.png)
+
+Reproduce with `python -m experiments.surrogate` (more than an hour on a 2-core
+machine; add `--quick` for a smoke run). The test networks come from the same
+generator as the training ones, at one spare-capacity setting, so this says
+nothing about real infrastructure.
+
 ## Known limitations
 
 - The network is synthetic. Upgrade costs are illustrative.
@@ -185,5 +210,4 @@ Reproduce with `python -m experiments.run`. It took about 15 to 20 minutes on a
 
 ## Roadmap
 
-A public deployment and, only if it beats simple baselines, a graph neural
-network.
+A public deployment, and testing on networks that are not from the generator.
