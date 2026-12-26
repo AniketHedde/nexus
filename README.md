@@ -7,6 +7,8 @@ simulates cascading failures and recommends upgrades within a budget.
 > NEXUS is a learning project. Its results describe a simplified model of a
 > synthetic network, not the safety of any real city.
 
+**[Live demo](https://nexus-demo-hzd2.onrender.com)** (read-only; if it has been idle, the first load takes about a minute)
+
 ![NEXUS dashboard: PLANT1 failed, with the recommended upgrades applied](docs/dashboard.png)
 
 ## Why
