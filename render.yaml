@@ -1,0 +1,14 @@
+# Read-only public demo on Render's free plan. See docs/DEPLOY.md.
+services:
+  - type: web
+    name: nexus-demo
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /config
+    autoDeployTrigger: checksPass  # only deploy when the GitHub tests pass
+    envVars:
+      - key: NEXUS_READ_ONLY
+        value: "1"
+      - key: NEXUS_OPTIMIZE_SECONDS
+        value: "90"

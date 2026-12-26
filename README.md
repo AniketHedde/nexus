@@ -144,9 +144,11 @@ Errors answer with `{"detail": ...}`.
 | `NEXUS_DATA`: where user scenarios are saved | `data` |
 | `NEXUS_CORS_ORIGINS`: allowed browser origins, comma-separated | `http://localhost:5173` |
 | `NEXUS_OPTIMIZE_SECONDS`: time limit for the upgrade search | `120` |
+| `NEXUS_READ_ONLY`: `1` turns on public demo mode | off |
 
 The API has no login. Run it on your own machine, or add authentication before
-putting it on the internet.
+putting it on the internet, or use demo mode, which turns editing off
+([docs/DEPLOY.md](docs/DEPLOY.md)).
 
 ## Tests
 
@@ -257,4 +259,4 @@ nothing about real infrastructure.
 
 ## Roadmap
 
-A public deployment, and testing on networks that are not from the generator.
+Testing on networks that are not from the generator.

@@ -4,12 +4,13 @@ Settings (environment variables):
     NEXUS_CORS_ORIGINS      comma-separated, default http://localhost:5173
     NEXUS_DATA              where user scenarios are saved, default ./data
     NEXUS_OPTIMIZE_SECONDS  time limit for upgrade search, default 120
+    NEXUS_READ_ONLY         1 = public demo: no editing, one search at a time
 """
 
 import os
 from pathlib import Path
 
-from fastapi import FastAPI, Query, Request, Response
+from fastapi import Depends, FastAPI, Query, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -42,7 +43,7 @@ class NewScenario(Network):
 
 
 class SimulationRequest(BaseModel):
-    assets: list[str] = Field(min_length=1, examples=[["SUB3"]])
+    assets: list[str] = Field(min_length=1, max_length=200, examples=[["SUB3"]])
     margin: float = Field(0.5, ge=0, le=5)
     scenario: str = "default"
     upgrades: list[dict] = Field(default_factory=list)
@@ -62,8 +63,19 @@ def error_handler(status: int):
 
 
 for kind, status in ((UnknownScenario, 404), (ScenarioExists, 409),
-                     (ReadOnlyScenario, 403), (ValueError, 400)):
+                     (ReadOnlyScenario, 403), (service.Busy, 503),
+                     (ValueError, 400)):
     app.add_exception_handler(kind, error_handler(status))
+
+
+def writable() -> None:
+    if service.read_only():
+        raise ReadOnlyScenario("this is a read-only demo")
+
+
+@app.get("/config")
+def get_config():
+    return {"read_only": service.read_only()}
 
 
 @app.get("/scenarios")
@@ -76,19 +88,20 @@ def get_scenario(name: str):
     return service.scenario_network(name)
 
 
-@app.post("/scenarios", status_code=201)
+@app.post("/scenarios", status_code=201, dependencies=[Depends(writable)])
 def post_scenario(request: NewScenario):
     return service.create_scenario(request.name, request.description,
                                    request.nodes, request.edges)
 
 
-@app.put("/scenarios/{name}")
+@app.put("/scenarios/{name}", dependencies=[Depends(writable)])
 def put_scenario(name: str, request: Network):
     return service.update_scenario(name, request.description,
                                    request.nodes, request.edges)
 
 
-@app.delete("/scenarios/{name}", status_code=204)
+@app.delete("/scenarios/{name}", status_code=204,
+            dependencies=[Depends(writable)])
 def delete_scenario(name: str):
     service.delete_scenario(name)
     return Response(status_code=204)

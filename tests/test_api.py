@@ -51,3 +51,14 @@ def test_scenario_workflow(tmp_path, monkeypatch):
     assert client.put("/scenarios/small", json=body).status_code == 403
     assert client.delete("/scenarios/mine").status_code == 204
     assert client.get("/scenarios/mine").status_code == 404
+
+
+def test_read_only_demo(monkeypatch):
+    assert client.get("/config").json() == {"read_only": False}
+    monkeypatch.setenv("NEXUS_READ_ONLY", "1")
+    assert client.get("/config").json() == {"read_only": True}
+    body = {"name": "mine", "nodes": [], "edges": []}
+    assert client.post("/scenarios", json=body).status_code == 403
+    assert client.put("/scenarios/small", json=body).status_code == 403
+    assert client.delete("/scenarios/small").status_code == 403
+    assert client.post("/simulate", json={"assets": ["SUB1"]}).status_code == 200

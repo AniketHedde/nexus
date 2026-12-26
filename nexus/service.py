@@ -1,7 +1,9 @@
 """Plain functions that return JSON-friendly data. The API calls these."""
 
 import os
+import threading
 import time
+from collections import OrderedDict
 from dataclasses import asdict
 
 from nexus import scenario_store
@@ -13,6 +15,19 @@ from nexus.scenario import list_scenarios, load_named
 from nexus.simulate import final_status, simulate
 
 MAX_UPGRADES = 30
+MAX_SAVED_PLANS = 128
+
+_plans: OrderedDict = OrderedDict()  # read-only demo: finished searches
+_searching = threading.Lock()
+
+
+class Busy(Exception):
+    pass
+
+
+def read_only() -> bool:
+    """Public demo mode: no editing, and gentle on a small server."""
+    return os.environ.get("NEXUS_READ_ONLY", "").lower() in ("1", "true", "yes")
 
 
 def scenarios() -> list[dict]:
@@ -81,6 +96,26 @@ def ranking(margin: float = 0.5, scenario: str = "default") -> list[dict]:
 
 def recommend(budget: int = 10, margin: float = 0.5,
               scenario: str = "default") -> dict:
+    if not read_only():
+        return search(budget, margin, scenario)
+    # Scenarios cannot change in the demo, so a finished answer stays right.
+    key = (budget, margin, scenario)
+    if key in _plans:
+        return _plans[key]
+    if not _searching.acquire(blocking=False):
+        raise Busy("another search is running; try again in a minute")
+    try:
+        result = search(budget, margin, scenario)
+        if result["complete"]:
+            _plans[key] = result
+            if len(_plans) > MAX_SAVED_PLANS:
+                _plans.popitem(last=False)
+        return result
+    finally:
+        _searching.release()
+
+
+def search(budget: int, margin: float, scenario: str) -> dict:
     city = load_named(scenario)
     limit = float(os.environ.get("NEXUS_OPTIMIZE_SECONDS", "120"))
     deadline = time.monotonic() + limit

@@ -22,6 +22,7 @@ async function request(path, body, method = body ? "POST" : "GET") {
 
 const q = encodeURIComponent;
 
+export const getConfig = () => request("/config");
 export const getScenarios = () => request("/scenarios");
 export const getScenario = (name) => request(`/scenarios/${q(name)}`);
 export const createScenario = (body) => request("/scenarios", body);

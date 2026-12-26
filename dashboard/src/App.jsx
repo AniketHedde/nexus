@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { getCity, getRanking, getScenarios, optimize, simulate } from "./api.js";
+import { getCity, getConfig, getRanking, getScenarios, optimize, simulate } from "./api.js";
 import Editor from "./Editor.jsx";
 import Network from "./Network.jsx";
 
@@ -35,12 +35,17 @@ export default function App() {
   const [plan, setPlan] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [readOnly, setReadOnly] = useState(false); // public demo
   const planRequest = useRef(0); // only the newest plan request may answer
 
   const fail = useCallback((e) => setError(e.message), []);
 
   const refreshScenarios = useCallback(
     () => getScenarios().then(setScenarios).catch(fail), [fail]);
+
+  useEffect(() => {
+    getConfig().then((c) => setReadOnly(c.read_only)).catch(fail);
+  }, [fail]);
 
   useEffect(() => {
     refreshScenarios();
@@ -201,6 +206,9 @@ export default function App() {
               onChange={(e) => setBudget(Math.min(30, Math.max(0, Math.round(Number(e.target.value)))))} />
           </label>
           <button onClick={recommend} disabled={busy}>{busy ? "Searching…" : "Find plan"}</button>
+          {busy && readOnly && (
+            <p className="why">The demo runs on a small free server, so this can take a minute or two.</p>
+          )}
           {plan && (
             <>
               {!plan.complete && <p className="degraded">Time limit reached: partial plan.</p>}
@@ -262,7 +270,10 @@ export default function App() {
           </ol>
 
           <h2>Edit scenario</h2>
-          {city && (
+          {readOnly && (
+            <p className="why">Editing is off in this public demo. Run NEXUS locally to change networks.</p>
+          )}
+          {city && !readOnly && (
             <Editor key={scenario} scenario={scenario} editable={!!current?.editable} city={city}
               onSwitch={switchTo} onSaved={saved} onError={setError} />
           )}

@@ -19,4 +19,5 @@ COPY --from=dashboard /app/dashboard/dist ./dashboard/dist
 RUN useradd --create-home nexus && mkdir data && chown nexus data
 USER nexus
 EXPOSE 8000
-CMD ["python", "-m", "uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+# Hosting services choose the port through PORT.
+CMD ["sh", "-c", "exec python -m uvicorn api.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
