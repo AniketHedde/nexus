@@ -6,7 +6,7 @@ pytest.importorskip("httpx")
 from fastapi.testclient import TestClient
 
 from api.main import app
-from nexus import scenario
+from nexus import scenario, service
 
 client = TestClient(app)
 
@@ -54,11 +54,23 @@ def test_scenario_workflow(tmp_path, monkeypatch):
 
 
 def test_read_only_demo(monkeypatch):
-    assert client.get("/config").json() == {"read_only": False}
+    assert client.get("/config").json() == {"read_only": False, "can_unlock": False}
     monkeypatch.setenv("NEXUS_READ_ONLY", "1")
-    assert client.get("/config").json() == {"read_only": True}
+    assert client.get("/config").json() == {"read_only": True, "can_unlock": False}
     body = {"name": "mine", "nodes": [], "edges": []}
     assert client.post("/scenarios", json=body).status_code == 403
     assert client.put("/scenarios/small", json=body).status_code == 403
     assert client.delete("/scenarios/small").status_code == 403
     assert client.post("/simulate", json={"assets": ["SUB1"]}).status_code == 200
+
+
+def test_demo_password(monkeypatch):
+    service._wrong.clear()
+    monkeypatch.setenv("NEXUS_READ_ONLY", "1")
+    monkeypatch.setenv("NEXUS_EDIT_PASSWORD", "a-long-test-password")
+    assert client.get("/config").json()["can_unlock"] is True
+    wrong = {"X-Edit-Password": "nope"}
+    right = {"X-Edit-Password": "a-long-test-password"}
+    assert client.post("/unlock", headers=wrong).status_code == 403
+    assert client.post("/unlock", headers=right).status_code == 200
+    service._wrong.clear()

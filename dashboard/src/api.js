@@ -2,12 +2,18 @@
 const BASE =
   import.meta.env?.VITE_API_URL ?? (import.meta.env?.DEV ? "http://127.0.0.1:8000" : "");
 
+// Kept in memory only, so reloading the page locks editing again.
+let password = "";
+
 async function request(path, body, method = body ? "POST" : "GET") {
   let response;
   try {
     response = await fetch(BASE + path, {
       method,
-      headers: body && { "Content-Type": "application/json" },
+      headers: {
+        ...(body && { "Content-Type": "application/json" }),
+        ...(password && method !== "GET" && { "X-Edit-Password": password }),
+      },
       body: body && JSON.stringify(body),
     });
   } catch {
@@ -23,6 +29,16 @@ async function request(path, body, method = body ? "POST" : "GET") {
 const q = encodeURIComponent;
 
 export const getConfig = () => request("/config");
+export async function unlock(given) {
+  password = given;
+  try {
+    await request("/unlock", {});
+  } catch (error) {
+    password = "";
+    throw error;
+  }
+}
+export const lock = () => (password = "");
 export const getScenarios = () => request("/scenarios");
 export const getScenario = (name) => request(`/scenarios/${q(name)}`);
 export const createScenario = (body) => request("/scenarios", body);

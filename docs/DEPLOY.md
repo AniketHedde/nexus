@@ -15,6 +15,19 @@ assets and ask for upgrade plans, but cannot create or change scenarios.
 
 Later pushes redeploy it once the GitHub tests pass.
 
+## Editing the online demo (owner only)
+
+1. In Render, open `nexus-demo`, then **Environment**.
+2. Add `NEXUS_EDIT_PASSWORD` with a password of 12 or more characters (letters,
+   numbers and symbols). Do not reuse one, and never put it in the repository.
+3. Save and let the service redeploy.
+4. In the dashboard, under **Edit scenario**, enter the password and press
+   **Unlock**. Reloading the page locks it again.
+
+Visitors can see scenarios you create but cannot change them. The free plan
+loses them whenever the server sleeps, restarts or redeploys. After five wrong
+passwords in a minute, unlocking pauses for everyone for a minute.
+
 ## What to expect on the free plan
 
 - The server sleeps after 15 idle minutes, and the next visit takes about a

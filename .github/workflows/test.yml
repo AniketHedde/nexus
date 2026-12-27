@@ -45,9 +45,11 @@ jobs:
       - run: python e2e/workflow.py http://127.0.0.1:8000
       - name: Public demo mode refuses edits
         run: |
-          docker run -d --name demo -e NEXUS_READ_ONLY=1 -e PORT=9000 -p 127.0.0.1:9000:9000 nexus
+          docker run -d --name demo -e NEXUS_READ_ONLY=1 -e PORT=9000 \
+            -e NEXUS_EDIT_PASSWORD=ci-only-password -p 127.0.0.1:9000:9000 nexus
           curl --retry 30 --retry-delay 1 --retry-all-errors -fsS http://127.0.0.1:9000/config
           code=$(curl -s -o /dev/null -w '%{http_code}' -X DELETE http://127.0.0.1:9000/scenarios/small)
           test "$code" = 403
+          python e2e/demo.py http://127.0.0.1:9000 ci-only-password
       - if: failure()
         run: docker logs nexus

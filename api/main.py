@@ -5,6 +5,7 @@ Settings (environment variables):
     NEXUS_DATA              where user scenarios are saved, default ./data
     NEXUS_OPTIMIZE_SECONDS  time limit for upgrade search, default 120
     NEXUS_READ_ONLY         1 = public demo: no editing, one search at a time
+    NEXUS_EDIT_PASSWORD     lets the owner edit the demo (12+ characters)
 """
 
 import os
@@ -64,18 +65,27 @@ def error_handler(status: int):
 
 for kind, status in ((UnknownScenario, 404), (ScenarioExists, 409),
                      (ReadOnlyScenario, 403), (service.Busy, 503),
+                     (service.TooManyAttempts, 429),
                      (ValueError, 400)):
     app.add_exception_handler(kind, error_handler(status))
 
 
-def writable() -> None:
-    if service.read_only():
-        raise ReadOnlyScenario("this is a read-only demo")
+def writable(request: Request) -> None:
+    given = request.headers.get("x-edit-password", "")
+    if not service.may_edit(given):
+        raise ReadOnlyScenario("wrong password" if given else "this is a read-only demo")
 
 
 @app.get("/config")
 def get_config():
-    return {"read_only": service.read_only()}
+    return {"read_only": service.read_only(),
+            "can_unlock": service.read_only() and bool(service.edit_password())}
+
+
+@app.post("/unlock", dependencies=[Depends(writable)])
+def post_unlock():
+    """Lets the dashboard check a password before showing the editor."""
+    return {"ok": True}
 
 
 @app.get("/scenarios")

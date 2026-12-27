@@ -12,3 +12,5 @@ services:
         value: "1"
       - key: NEXUS_OPTIMIZE_SECONDS
         value: "90"
+      - key: NEXUS_EDIT_PASSWORD  # set it in Render; never write it here
+        sync: false

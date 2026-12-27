@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getCity, getConfig, getRanking, getScenarios, optimize, simulate } from "./api.js";
+import Unlock from "./Unlock.jsx";
 import Editor from "./Editor.jsx";
 import Network from "./Network.jsx";
 
@@ -36,6 +37,8 @@ export default function App() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [readOnly, setReadOnly] = useState(false); // public demo
+  const [canUnlock, setCanUnlock] = useState(false); // it has an owner password
+  const [unlocked, setUnlocked] = useState(false);
   const planRequest = useRef(0); // only the newest plan request may answer
 
   const fail = useCallback((e) => setError(e.message), []);
@@ -44,7 +47,9 @@ export default function App() {
     () => getScenarios().then(setScenarios).catch(fail), [fail]);
 
   useEffect(() => {
-    getConfig().then((c) => setReadOnly(c.read_only)).catch(fail);
+    getConfig()
+      .then((c) => { setReadOnly(c.read_only); setCanUnlock(c.can_unlock); })
+      .catch(fail);
   }, [fail]);
 
   useEffect(() => {
@@ -271,9 +276,10 @@ export default function App() {
 
           <h2>Edit scenario</h2>
           {readOnly && (
-            <p className="why">Editing is off in this public demo. Run NEXUS locally to change networks.</p>
+            <Unlock canUnlock={canUnlock} unlocked={unlocked} onChange={setUnlocked}
+              onError={setError} />
           )}
-          {city && !readOnly && (
+          {city && (!readOnly || unlocked) && (
             <Editor key={scenario} scenario={scenario} editable={!!current?.editable} city={city}
               onSwitch={switchTo} onSaved={saved} onError={setError} />
           )}

@@ -147,6 +147,7 @@ Errors answer with `{"detail": ...}`.
 | `NEXUS_CORS_ORIGINS`: allowed browser origins, comma-separated | `http://localhost:5173` |
 | `NEXUS_OPTIMIZE_SECONDS`: time limit for the upgrade search | `120` |
 | `NEXUS_READ_ONLY`: `1` turns on public demo mode | off |
+| `NEXUS_EDIT_PASSWORD`: owner password for editing in demo mode (12+ characters) | none |
 
 The API has no login. Run it on your own machine, or add authentication before
 putting it on the internet, or use demo mode, which turns editing off
